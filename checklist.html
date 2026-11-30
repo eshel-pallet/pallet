@@ -122,6 +122,7 @@ tr.boxstart td{border-top:2px solid #8c98a9}
 .nc .sp b{font-size:calc(22px*var(--f));font-weight:900;color:var(--navy)}
 .nc .pcs{color:#44546a;font-weight:700;font-size:calc(12px*var(--f));margin-top:2px}
 .wq .ex{margin-top:3px;font-weight:900;font-size:calc(13px*var(--f));color:#fff;background:#1d8a4a;border-radius:8px;padding:1px 7px}
+.pr .pm .ln .pno,.info .pno{font-style:normal;color:#fff;background:#17345c;border-radius:6px;padding:0 7px;font-size:calc(13px*var(--f));font-weight:900;white-space:nowrap;margin-left:4px}
 .pr .pm .ln .exl{font-style:normal;color:#14532d;background:#d9f5e1;border-radius:6px;padding:0 6px;font-size:calc(12px*var(--f));font-weight:900;white-space:nowrap}
 .pr .pm .ln .wp{font-style:normal;border-radius:6px;padding:0 6px;font-size:calc(12px*var(--f));font-weight:900;white-space:nowrap;margin-left:4px;background:#e5e8ee;color:#6b7686}
 .pr .pm .ln .wp.part{background:var(--orange);color:#a24400}.pr .pm .ln .wp.done{background:#d3f3da;color:#1d6b2f}
@@ -192,7 +193,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 <script>
 let API='https://script.google.com/macros/s/AKfycbwehhEsRDOCmftOCrgg1Wn5rnJLZPfqE9jg8U3gpnAowb8rMPoWwPs5eNj4QnV58CsI3A/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiMain',q);API=localStorage.getItem('apiMain')||'';}catch(e){}}
-const APP_VER='2.7',APP_DATE='2026.12.01';
+const APP_VER='2.8',APP_DATE='2026.12.01';
 const $=id=>document.getElementById(id);
 const tpOf=b=>{const l=b.lines&&b.lines[0];return l&&l.tp&&l.tp.length?l.tp:null;};
 const tpTxt=b=>{const t=tpOf(b);return t?t.map(x=>x[0]+' '+x[1]).join(' · '):'';};
@@ -204,6 +205,8 @@ const poTxt=p=>{p=String(p);const i=p.indexOf('#');return i<0?p:p.slice(0,i)+' �
 const tn=T=>String(T.name).split('@')[0],tg=T=>String(T.name).split('@')[1]||'';   // 동별 표 이름 '84A@아일랜드' → 표시 '84A', 묶음 '아일랜드'
 const grps=()=>[...new Set(SITE.dong.map(tg))];
 const inG=T=>grps().length<2||tg(T)===dGrp;
+const lineNo=l=>(l.wks||(l.work?[String(l.work)]:[])).map(id=>id in wIdx?SITE.work[wIdx[id]].no:'').filter(Boolean);   // 포장 줄 ↔ 작업리스트 넘버링
+const noTag=l=>{const n=lineNo(l);return n.length?` <i class="pno">${n.map(esc).join(' · ')}</i>`:'';};
 const lineExtra=l=>{let e=0;(l.wks||(l.work?[String(l.work)]:[])).forEach(id=>{if(id in wIdx){const i=wIdx[id];e=Math.max(e,wD[i]-SITE.work[i].q);}});return e;};
 const isIsl=b=>b.lines.some(l=>l.grp==='아일');
 const isNo=w=>/^No\./.test(w.model||'');
@@ -390,7 +393,7 @@ function renderPack(){
   h+=`<h3 class="grp ${all?'ok':''}">${py?esc(py):'포장 박스 (번호순)'} — 포장 완료 ${dn}/${ids.length}박스${all?' ✔ 동별 시작 가능':''}</h3>`;
   rows.forEach(i=>{any=true;const b=SITE.pack[i],s=pstat(i),E=Eof(i),Lx=Lof(i);
    h+=`<div class="pr ${s} ${sel.has('p:'+b.box)?'sel':''}" onclick="clickPack(${i})"><div class="pb">${esc(labP(b.box,b.pyeong))}</div>
-    <div class="pm">${b.lines.map(l=>{const ok=lineOK(l)||OVR.has(b.box),sh=lineShort(l);return `<div class="ln ${ok?'ok':'no'}"><b class="le">${esc(l.edge||l.model)}</b> ${esc(l.name)}${l.vcut?` <span>V컷 ${esc(l.vcut)}</span>`:''}${wprog(l)}${sh>0&&ok?` <i class="sh">⚠ 작업 부족 −${sh}</i>`:''}${lineExtra(l)>0?` <i class="exl">＋ 작업 여분 ${lineExtra(l)}</i>`:''}</div>`;}).join('')}<div class="pmeta">박스 ${b.n}개${tpTxt(b)?`<span class="tpm"> · 타입 ${tpTxt(b)}</span>`:''}</div></div>
+    <div class="pm">${b.lines.map(l=>{const ok=lineOK(l)||OVR.has(b.box),sh=lineShort(l);return `<div class="ln ${ok?'ok':'no'}"><b class="le">${esc(l.edge||l.model)}</b> ${esc(l.name)}${l.vcut?` <span>V컷 ${esc(l.vcut)}</span>`:''}${noTag(l)}${wprog(l)}${sh>0&&ok?` <i class="sh">⚠ 작업 부족 −${sh}</i>`:''}${lineExtra(l)>0?` <i class="exl">＋ 작업 여분 ${lineExtra(l)}</i>`:''}</div>`;}).join('')}<div class="pmeta">박스 ${b.n}개${tpTxt(b)?`<span class="tpm"> · 타입 ${tpTxt(b)}</span>`:''}</div></div>
     ${tpBlk(b)}${isIsl(b)?'<div class="isl">아일</div>':''}<div class="ps"><span class="st ${s}">${LBL[s]}</span><div class="pcnt">${E}/${b.n}</div>${s!=='done'&&packable(i)&&shortOf(i)>0?`<div class="psm" style="color:#b3261e;font-weight:900">부족 −${shortOf(i)}</div>`:''}${(()=>{const c=capOf(i),rem=b.n-E;if(c===null||rem<=0)return '';return c<=0?`<div class="psm" style="color:#b3261e;font-weight:900">⚠ 가공 필요<br>포장 가능 0박스</div>`:`<div class="psm" style="color:#1d6b2f;font-weight:900;font-size:calc(15px*var(--f))">포장 가능<br>${Math.min(c,rem)}박스</div>`;})()}${Lx>0?`<div class="psm">동별 올림 ${Lx}</div>`:''}</div></div>`;});
  });
  h+=any?'':'<div class="empty">해당하는 박스가 없습니다</div>';
@@ -453,7 +456,7 @@ function ctxOf(c){
  if(c.k==='w'&&isNo(c.w=SITE.work[c.i])){const w=c.w;return {title:`작업 · 규격 ${esc(w.model)} · ${esc(w.name)}`,head:esc(w.model+' '+w.name),sub:`재단(가공 전) <b>${esc(w.edge)}</b><br>마감(가공 후) <b>${esc(w.vcut)}</b><br>${esc(w.proc)}${w.note?'<br>'+esc(w.note):''}`,q:w.q,d:wD[c.i],unit:'장',what:'가공한',body:{type:'작업',box:w.id,ci:0},extra:'',blocked:false,tail:'여기서 입력한 수량은 포장 화면의 해당 박스에 "가공 ○/○"로 자동 표시됩니다.'};}
  if(c.k==='w'){const w=SITE.work[c.i];return {title:'작업'+(w.no?' · '+esc(w.no):''),head:esc(w.edge||w.model),sub:`${esc(w.name)}${w.vcut?'<br>V컷 '+esc(w.vcut):''}`,q:w.q,d:wD[c.i],unit:'개',what:'만든',body:{type:'작업',box:w.id,ci:0},
    extra:'',blocked:false,tail:w.codes?'작업이 모두 끝나면 이 부재가 들어가는 포장 박스가 "포장 가능"으로 바뀝니다.':'이 품목은 포장리스트와 연결되지 않습니다 (작업 체크만).'};}
- if(c.k==='p'){const b=SITE.pack[c.i],can=packable(c.i);return {title:`포장 · ${b.pyeong?esc(b.pyeong)+' ':''}박스 ${esc(labP(b.box,b.pyeong))}${isIsl(b)?' · 아일랜드':''}`,head:esc(labP(b.box,b.pyeong)),sub:b.lines.map(l=>'<b>'+esc(l.edge||l.model)+'</b> '+esc(l.name)+(l.vcut?' · V컷 '+esc(l.vcut):'')+wprog(l)).join('<br>')+(tpTxt(b)?'<br>타입 '+esc(tpTxt(b)):''),q:b.n,d:Eof(c.i),unit:'박스',what:'포장한',body:{type:'포장',box:b.box,ci:0},
+ if(c.k==='p'){const b=SITE.pack[c.i],can=packable(c.i);return {title:`포장 · ${b.pyeong?esc(b.pyeong)+' ':''}박스 ${esc(labP(b.box,b.pyeong))}${isIsl(b)?' · 아일랜드':''}`,head:esc(labP(b.box,b.pyeong)),sub:b.lines.map(l=>'<b>'+esc(l.edge||l.model)+'</b> '+esc(l.name)+(l.vcut?' · V컷 '+esc(l.vcut):'')+noTag(l)+wprog(l)).join('<br>')+(tpTxt(b)?'<br>타입 '+esc(tpTxt(b)):''),q:b.n,d:Eof(c.i),unit:'박스',what:'포장한',body:{type:'포장',box:b.box,ci:0},
    extra:packExtra(c.i,can),blocked:!can,noAll:(()=>{const k=capOf(c.i);return k!==null&&k<b.n-Eof(c.i);})(),tail:''};}
  const T=SITE.dong[c.ti],r=T.rows[c.ri],cl=T.cols[c.ci];const bs=boxStat(r.box);
  return {title:`${esc(tn(T))}${tg(T)?' ('+esc(tg(T))+')':''} · ${esc(cl.dong)}${cl.cha?' · '+esc(cl.cha):''}`,head:esc(lab(r.box,tn(T))),sub:'',q:r.q[c.ci],d:dD[c.ti][c.ri][c.ci],unit:'개',what:'올린',body:{type:T.name,box:r.box,ci:c.ci},
