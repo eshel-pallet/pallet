@@ -114,7 +114,7 @@ body.selmode .wrap{padding-bottom:170px}
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.3',APP_DATE='2026.11.27';
+const APP_VER='0.4',APP_DATE='2026.11.27';
 const MC=[['#1D9E75','#0F6E56'],['#BA7517','#854F0B'],['#534AB7','#3C3489'],['#D4537E','#993556'],['#378ADD','#185FA5'],['#639922','#3B6D11']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -174,7 +174,7 @@ function renderTools(){
  const mats=Object.keys(matIdx);
  $('tools').innerHTML=`<button class="${onlyLeft?'':'on'}" onclick="onlyLeft=false;refresh()">전체</button><button class="${onlyLeft?'on':''}" onclick="onlyLeft=true;refresh()">남은 것만</button>`+
   mats.map(m=>`<span class="lg"><i style="background:${MC[matIdx[m]%MC.length][0]}"></i>${esc(m)}</span>`).join('')+
-  (proc==='재단'?`<button class="tagb" onclick="sampleTag()">태그 시험 인쇄</button><button class="${tagOn()?'on':''}" onclick="ls('tagOn',tagOn()?'0':'1');refresh()">A5 태그 인쇄 ${tagOn()?'켜짐':'꺼짐'}</button>`:'');
+  `<button class="tagb" onclick="sampleTag()">태그 시험 인쇄</button>`;
 }
 function rowHtml(p){
  const d=dOf(proc,p),q=p.q,done=d>=q,part=!done&&d>0,c=MC[matIdx[p.mat]%MC.length];
@@ -200,11 +200,11 @@ function clickRow(no){const p=partBy(no);if(!p)return;
 // ---------- 입력창 ----------
 function openModal(){$('mb').innerHTML='';renderModal();$('modal').style.display='flex';}
 function renderModal(){
- if(!cur)return;const p=partBy(cur.no);if(!p){closeM();return;}const q=p.q,d=dOf(proc,p),left=q-d,tg=proc==='재단'&&tagOn();
+ if(!cur)return;const p=partBy(cur.no);if(!p){closeM();return;}const q=p.q,d=dOf(proc,p),left=q-d;
  const keep=$('n')?$('n').value:'',keepM=$('m')?$('m').textContent:'';
  $('mb').innerHTML=`<h2>${esc(proc)} · ${esc(p.no)}</h2><div class="info" style="font-size:30px;font-weight:900;color:var(--navy)">${sizeTxt(p)}</div>
  <div class="info">${esc(p.mat)} · ${p.t}T${p.f&&p.f['개소']?` · 보링 ${p.f['개소']}개소`:''}${proc!=='재단'&&p.procs.indexOf('재단')>=0?` · 재단 ${dOf('재단',p)}/${q}`:''}</div>
- ${tg?`<div class="tagnote">입력하면 그 수량으로 A5 태그가 1장 인쇄됩니다</div>`:''}
+ <div class="tagnote">입력하면 '태그를 인쇄할까요?' 를 물어봅니다 (O = 이번 수량으로 A5 태그 1장)</div>
  <div class="big">전체 <b>${q}</b>장 · 지금까지 <b>${d}</b> · <b style="color:#c0392b">남은 ${left}</b></div>
  <button class="btn ok" ${left===0||busy?'disabled':''} onclick="act('add',${left})">전부 완료 (남은 ${left}장)</button>
  <div class="lbl">일부만 했을 때 — 이번에 ${proc==='재단'?'적재한':'한'} 장수</div>
@@ -225,11 +225,11 @@ async function act(kind,v){
  const body={action:kind,po:PO,proc,no:p.no};if(kind==='add')body.n=v;if(kind==='set')body.value=v;
  try{const res=await post(body);busy=false;
   if(res.d!==undefined)DONE[K(proc,p.no)]=res.d;
-  if(res.ok){netOk(true);closeM();refresh();if(kind==='add'&&proc==='재단'&&tagOn())printTags([{p,n:res.added}]);}
+  if(res.ok){netOk(true);closeM();refresh();if(kind==='add')askPrint([{p,n:res.added}]);}
   else{refresh();renderModal();msg(res.msg||'저장하지 못했습니다');}
  }catch(e){busy=false;netOk(false);renderModal();msg('서버에 연결되지 않아 저장되지 않았습니다. 다시 눌러 주세요.');}
 }
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM();});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!askList)closeM();});
 
 // ---------- 여러 칸 선택 ----------
 function pruneSel(){[...sel].forEach(no=>{const p=partBy(no);if(!p||dOf(proc,p)>=p.q)sel.delete(no);});}
@@ -237,7 +237,7 @@ function toggleSel(){selMode=!selMode;if(!selMode){sel.clear();bmsg='';}document
 function updateBar(){
  const b=$('bar');if(!selMode){b.style.display='none';return;}b.style.display='flex';const n=sel.size;
  b.innerHTML=(bmsg?`<div class="bm">${esc(bmsg)}</div>`:'')+
- `<button class="btn ok" ${n&&!busy?'':'disabled'} onclick="bulkDone()">${n?`선택한 ${n}줄 전부 완료${proc==='재단'&&tagOn()?` (태그 ${n}장)`:''}`:'완료할 줄을 눌러 선택하세요'}</button>`+
+ `<button class="btn ok" ${n&&!busy?'':'disabled'} onclick="bulkDone()">${n?`선택한 ${n}줄 전부 완료`:'완료할 줄을 눌러 선택하세요'}</button>`+
  `<button class="btn sec" ${n?'':'disabled'} onclick="sel.clear();bmsg='';refresh()">선택 해제</button>`+
  (lastBatch?`<button class="btn warn" ${busy?'disabled':''} onclick="bulkUndo()">방금 일괄 입력 취소</button>`:'');
 }
@@ -245,7 +245,7 @@ async function bulkDone(){
  if(!sel.size||busy)return;const items=[...sel].map(no=>({proc,no}));busy=true;bmsg='';updateBar();
  try{const res=await post({action:'bulk',po:PO,items});busy=false;
   if(res.ok){res.cells.forEach(c=>DONE[K(c.proc,c.no)]=c.d);sel.clear();lastBatch=res.batch;bmsg=res.cells.length+'줄 완료했습니다';netOk(true);
-   if(proc==='재단'&&tagOn())printTags(res.cells.map(c=>({p:partBy(c.no),n:c.added})));}
+   askPrint(res.cells.map(c=>({p:partBy(c.no),n:c.added})));}
   else{bmsg=res.msg||'저장하지 못했습니다';poll();}
  }catch(e){busy=false;netOk(false);bmsg='서버에 연결되지 않아 저장되지 않았습니다. 다시 눌러 주세요.';}
  refresh();
@@ -270,7 +270,16 @@ function tagHtml(p,n,test){
  <tr><td class="h">수량</td><td><span class="e">${n}</span> 개</td></tr>
  </table><div class="no">${esc(p.no)}</div>${test?'<div class="test">시험 인쇄 — 실적에 들어가지 않은 태그입니다</div>':''}</div>`;
 }
-function sampleTag(){const p=partsOf('재단')[0];if(!p)return;$('print').innerHTML=tagHtml(p,p.q,true);setTimeout(()=>window.print(),50);}
+function sampleTag(){const p=partsOf(proc)[0];if(!p)return;$('print').innerHTML=tagHtml(p,p.q,true);setTimeout(()=>window.print(),50);}
+function askPrint(list){
+ list=list.filter(x=>x.p&&x.n>0);if(!list.length)return;
+ const lines=list.slice(0,6).map(x=>`<div style="font-size:17px;font-weight:800;margin:2px 0">${esc(x.p.no)} · ${x.p.l} X ${x.p.w} · <span style="color:#c0392b">${x.n}개</span></div>`).join('')+(list.length>6?`<div class="info">외 ${list.length-6}줄</div>`:'');
+ askList=list;$('mb').innerHTML=`<h2>태그를 인쇄할까요?</h2><div class="info">${esc(proc)} 입력이 저장되었습니다. 인쇄하면 A5 태그 ${list.length}장이 나옵니다.</div>${lines}
+ <div class="row" style="margin-top:14px"><button class="btn ok" style="width:auto;flex:1;font-size:26px" onclick="printAsk(true)">O 인쇄</button><button class="btn warn" style="width:auto;flex:1;font-size:26px" onclick="printAsk(false)">X 안 함</button></div>`;
+ $('modal').style.display='flex';
+}
+let askList=null;
+function printAsk(yes){const l=askList;askList=null;$('modal').style.display='none';$('mb').innerHTML='';if(yes&&l)printTags(l);}
 function printTags(list){
  list=list.filter(x=>x.p&&x.n>0);if(!list.length)return;
  $('print').innerHTML=list.map(x=>tagHtml(x.p,x.n)).join('');
