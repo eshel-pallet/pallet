@@ -46,6 +46,7 @@ body.selmode .wrap{padding-bottom:170px}
 .pr.part .q{background:var(--orange)}.pr.part .q b{color:#a24400}
 .pr.done .q{background:var(--yellow)}.pr.done .q b{color:#2e6b00}
 .pr.done{opacity:.8}
+.pr.lock{background:#e9ecef;border-style:dashed;border-left:10px solid #c3c9d1}.pr.lock .no,.pr.lock .mid,.pr.lock .q{opacity:.3}.pr.lock .prev.no{background:#dde1e6}
 .pr.sel{outline:4px solid #1c7ed6;outline-offset:-4px}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 #modal{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center;z-index:50}
@@ -117,7 +118,7 @@ body.selmode .wrap{padding-bottom:170px}
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.5',APP_DATE='2026.11.27';
+const APP_VER='0.7',APP_DATE='2026.11.27';
 const MC=[['#1D9E75','#0F6E56'],['#BA7517','#854F0B'],['#534AB7','#3C3489'],['#D4537E','#993556'],['#378ADD','#185FA5'],['#639922','#3B6D11']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -180,18 +181,22 @@ function renderTools(){
   `<button class="tagb" onclick="sampleTag()">태그 시험 인쇄</button>`;
 }
 function rowHtml(p){
- const d=dOf(proc,p),q=p.q,done=d>=q,part=!done&&d>0,c=MC[matIdx[p.mat]%MC.length];
+ const d=dOf(proc,p),q=p.q,done=d>=q,part=!done&&d>0,c=MC[matIdx[p.mat]%MC.length],lock=!!prevOf(p)&&capOf(p)<=0&&d===0;
  let meta='';
  if(p.f&&p.f['부재']&&p.f['부재']!=='뒷판')meta+=`<span>${esc(p.f['부재'])}</span>`;
  if(p.f&&p.f['개소'])meta+=`<span class="bd bor">보링 ${p.f['개소']}개소</span>`;
  const pv=prevOf(p);let prev='';
- if(pv){const pd=dOf(pv,p);prev=pd>=q?`<div class="prev ok"><b>${esc(pv)} 완료 ✔</b><small>작업 가능</small></div>`:pd>0?`<div class="prev mid"><b>${esc(pv)} ${pd} / ${q}</b><small>${pd>d?`${pd-d}장 더 가능`:'재단 기다리는 중'}</small></div>`:`<div class="prev no"><b>${esc(pv)} 전</b><small>아직 안 넘어옴</small></div>`;}
- return `<div class="pr ${done?'done':part?'part':''} ${sel.has(p.no)?'sel':''}" style="--mc:${c[0]};--mt:${c[1]}" onclick="clickRow('${esc(p.no)}')">
+ if(pv){const pd=dOf(pv,p);prev=pd>=q?`<div class="prev ok"><b>${esc(pv)} 완료 ✔</b><small>작업 가능</small></div>`:pd>0?`<div class="prev mid"><b>${esc(pv)} ${pd} / ${q}</b><small>${pd>d?`${pd-d}장 더 가능`:`${esc(pv)} 기다리는 중`}</small></div>`:`<div class="prev no"><b>🔒 ${esc(pv)} 전</b><small>입력 불가</small></div>`;}
+ return `<div class="pr ${done?'done':part?'part':''}${lock?' lock':''} ${sel.has(p.no)?'sel':''}" style="--mc:${c[0]};--mt:${c[1]}" onclick="clickRow('${esc(p.no)}')">
   <div class="no">${esc(p.no)}</div>${prev}
   <div class="mid"><div class="sz">${sizeTxt(p)}<span class="mat">${esc(p.mat)}</span></div>${meta?`<div class="meta">${meta}</div>`:''}</div>
   <div class="q"><b>${done?'✔ '+q:d+' / '+q}</b><small>${done?'완료':part?'남은 '+(q-d)+'장':'장'}</small></div></div>`;
 }
 function prevOf(p){const i=p.procs.indexOf(proc);return i>0?p.procs[i-1]:'';}
+function nextOf(p){const i=p.procs.indexOf(proc);return i>=0&&i<p.procs.length-1?p.procs[i+1]:'';}
+function capOf(p){const pv=prevOf(p);return pv?Math.min(p.q,dOf(pv,p)):p.q;}
+function floorOf(p){const nx=nextOf(p);return nx?dOf(nx,p):0;}
+const capMsg=p=>{const pv=prevOf(p),c=capOf(p);return c<=0?`${pv} 수량이 아직 0장이라 입력할 수 없습니다`:`${pv}된 수량은 ${c}장이라 ${c}장까지만 입력됩니다`;};
 function renderList(){
  const keep=$('wrap').scrollTop;const L=partsOf(proc).filter(p=>!onlyLeft||dOf(proc,p)<p.q);
  $('wrap').innerHTML='<div class="list">'+(L.length?L.map(rowHtml).join(''):'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';$('wrap').scrollTop=keep;
@@ -199,19 +204,21 @@ function renderList(){
 function zoom(dv){const r=document.documentElement;const v=Math.max(.7,Math.min(1.6,(parseFloat(r.style.getPropertyValue('--f'))||1)+dv));r.style.setProperty('--f',v.toFixed(2));ls('zoomUp',v.toFixed(2));}
 function partBy(no){return PARTS.find(p=>p.no===no);}
 function clickRow(no){const p=partBy(no);if(!p)return;
- if(selMode){if(dOf(proc,p)>=p.q)return;sel.has(no)?sel.delete(no):sel.add(no);bmsg='';refresh();return;}
+ if(prevOf(p)&&capOf(p)<=0&&dOf(proc,p)===0){toast('🔒 '+capMsg(p));return;}
+ if(selMode){if(dOf(proc,p)>=capOf(p)){toast(dOf(proc,p)>=p.q?'이미 완료된 줄입니다':capMsg(p));return;}sel.has(no)?sel.delete(no):sel.add(no);bmsg='';refresh();return;}
  cur={no};openModal();}
 
 // ---------- 입력창 ----------
 function openModal(){$('mb').innerHTML='';renderModal();$('modal').style.display='flex';}
 function renderModal(){
- if(!cur)return;const p=partBy(cur.no);if(!p){closeM();return;}const q=p.q,d=dOf(proc,p),left=q-d;
+ if(!cur)return;const p=partBy(cur.no);if(!p){closeM();return;}const q=p.q,d=dOf(proc,p),left=q-d,cap=capOf(p),can=Math.max(0,cap-d),pv=prevOf(p);
  const keep=$('n')?$('n').value:'',keepM=$('m')?$('m').textContent:'';
  $('mb').innerHTML=`<h2>${esc(proc)} · ${esc(p.no)}</h2><div class="info" style="font-size:30px;font-weight:900;color:var(--navy)">${sizeTxt(p)}</div>
  <div class="info">${esc(p.mat)} · ${p.t}T${p.f&&p.f['개소']?` · 보링 ${p.f['개소']}개소`:''}${prevOf(p)?` · ${esc(prevOf(p))} ${dOf(prevOf(p),p)}/${q}`:''}</div>
  <div class="tagnote">입력하면 '태그를 인쇄할까요?' 를 물어봅니다 (O = 이번 수량으로 A5 태그 1장)</div>
  <div class="big">전체 <b>${q}</b>장 · 지금까지 <b>${d}</b> · <b style="color:#c0392b">남은 ${left}</b></div>
- <button class="btn ok" ${left===0||busy?'disabled':''} onclick="act('add',${left})">전부 완료 (남은 ${left}장)</button>
+ ${pv&&cap<q?`<div class="tagnote" style="background:#fff4e6;border-color:#f0a35e;color:#a24400">${esc(pv)}된 수량은 ${cap}장 — 지금 ${can}장까지만 입력할 수 있습니다</div>`:''}
+ <button class="btn ok" ${can===0||busy?'disabled':''} onclick="act('add',${can})">${cap<q?`${esc(pv)}된 만큼 완료 (${can}장)`:`전부 완료 (남은 ${left}장)`}</button>
  <div class="lbl">일부만 했을 때 — 이번에 ${proc==='재단'?'적재한':'한'} 장수</div>
  <div class="row"><input id="n" type="number" inputmode="numeric" min="1" placeholder="장수" value="${esc(keep)}"><button class="btn sec" ${busy?'disabled':''} onclick="act('add',parseInt($('n').value))">추가</button></div>
  <div class="msg" id="m">${esc(keepM)}</div>
@@ -226,6 +233,10 @@ async function act(kind,v){
  if(!cur||busy)return;const p=partBy(cur.no),q=p.q;
  if(kind==='add'&&!(v>0)){msg('장수를 입력해 주세요');return;}
  if(kind==='set'&&!(v>=0&&v<=q)){msg(`0~${q} 사이로 입력해 주세요`);return;}
+ const d0=dOf(proc,p);
+ if(kind==='add'&&d0+v>q){msg(`전체 ${q}장 중 남은 수량은 ${q-d0}장입니다`);return;}
+ if((kind==='add'&&d0+v>capOf(p))||(kind==='set'&&v>capOf(p))){msg(capMsg(p));return;}
+ if(kind==='set'&&v<floorOf(p)){msg(`${nextOf(p)} 수량이 이미 ${floorOf(p)}장 입력되어 있어 ${floorOf(p)}장 아래로 줄일 수 없습니다`);return;}
  busy=true;renderModal();
  const body={action:kind,po:PO,proc,no:p.no};if(kind==='add')body.n=v;if(kind==='set')body.value=v;
  try{const res=await post(body);busy=false;
@@ -237,7 +248,7 @@ async function act(kind,v){
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!askList)closeM();});
 
 // ---------- 여러 칸 선택 ----------
-function pruneSel(){[...sel].forEach(no=>{const p=partBy(no);if(!p||dOf(proc,p)>=p.q)sel.delete(no);});}
+function pruneSel(){[...sel].forEach(no=>{const p=partBy(no);if(!p||dOf(proc,p)>=capOf(p))sel.delete(no);});}
 function toggleSel(){selMode=!selMode;if(!selMode){sel.clear();bmsg='';}document.body.classList.toggle('selmode',selMode);$('selbtn').className='hb'+(selMode?' on':'');$('selbtn').textContent=selMode?'선택 모드 끄기':'여러 칸 선택';refresh();}
 function updateBar(){
  const b=$('bar');if(!selMode){b.style.display='none';return;}b.style.display='flex';const n=sel.size;
@@ -249,7 +260,7 @@ function updateBar(){
 async function bulkDone(){
  if(!sel.size||busy)return;const items=[...sel].map(no=>({proc,no}));busy=true;bmsg='';updateBar();
  try{const res=await post({action:'bulk',po:PO,items});busy=false;
-  if(res.ok){res.cells.forEach(c=>DONE[K(c.proc,c.no)]=c.d);sel.clear();lastBatch=res.batch;bmsg=res.cells.length+'줄 완료했습니다';netOk(true);
+  if(res.ok){res.cells.forEach(c=>DONE[K(c.proc,c.no)]=c.d);sel.clear();lastBatch=res.batch;bmsg=res.cells.length+'줄 완료했습니다'+(res.skip&&res.skip.length?` (앞 공정이 모자라 못 한 줄: ${res.skip.join(', ')})`:'');netOk(true);
    askPrint(res.cells.map(c=>({p:partBy(c.no),n:c.added})));}
   else{bmsg=res.msg||'저장하지 못했습니다';poll();}
  }catch(e){busy=false;netOk(false);bmsg='서버에 연결되지 않아 저장되지 않았습니다. 다시 눌러 주세요.';}
@@ -258,7 +269,7 @@ async function bulkDone(){
 async function bulkUndo(){
  if(!lastBatch||busy)return;busy=true;updateBar();
  try{const res=await post({action:'bulkundo',batch:lastBatch});busy=false;
-  if(res.ok){res.cells.forEach(c=>DONE[K(c.proc,c.no)]=c.d);bmsg=res.cells.length+'줄을 되돌렸습니다 (이미 나온 태그는 버려 주세요)';lastBatch=null;}else bmsg=res.msg||'되돌리지 못했습니다';
+  if(res.ok){res.cells.forEach(c=>DONE[K(c.proc,c.no)]=c.d);bmsg=res.cells.length+'줄을 되돌렸습니다 (이미 나온 태그는 버려 주세요)'+(res.skip&&res.skip.length?` · 다음 공정이 이미 입력돼 못 되돌린 줄: ${res.skip.join(', ')}`:'');lastBatch=null;}else bmsg=res.msg||'되돌리지 못했습니다';
  }catch(e){busy=false;bmsg='서버에 연결되지 않았습니다. 다시 눌러 주세요.';}
  refresh();
 }
