@@ -118,7 +118,7 @@ body.selmode .wrap{padding-bottom:170px}
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.7',APP_DATE='2026.11.27';
+const APP_VER='0.8',APP_DATE='2026.11.27';
 const MC=[['#1D9E75','#0F6E56'],['#BA7517','#854F0B'],['#534AB7','#3C3489'],['#D4537E','#993556'],['#378ADD','#185FA5'],['#639922','#3B6D11']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -173,7 +173,9 @@ function renderModes(){
  $('modes').innerHTML=SITE.procs.map(pr=>{const ps=partsOf(pr),t=ps.reduce((a,p)=>a+p.q,0),d=ps.reduce((a,p)=>a+Math.min(p.q,dOf(pr,p)),0),n=ps.filter(p=>dOf(pr,p)>=p.q).length;
   return `<button class="${pr===proc?'on':''}" onclick="setProc('${pr}')">${pr}<small>${n} / ${ps.length} No. 완료 · ${d.toLocaleString()} / ${t.toLocaleString()}장</small></button>`;}).join('');
 }
-function setProc(pr){if(pr===proc)return;proc=pr;sel.clear();bmsg='';lastBatch=null;refresh();$('wrap').scrollTop=0;}
+function setProc(pr){if(pr===proc)return;proc=pr;sel.clear();bmsg='';lastBatch=null;
+ if(selMode){selMode=false;document.body.classList.remove('selmode');$('selbtn').className='hb';$('selbtn').textContent='여러 칸 선택';}  // 탭을 바꾸면 여러 칸 선택 자동 해제 (기존 체크리스트와 같게)
+ refresh();$('wrap').scrollTop=0;}
 function renderTools(){
  const mats=Object.keys(matIdx);
  $('tools').innerHTML=`<button class="${onlyLeft?'':'on'}" onclick="onlyLeft=false;refresh()">전체</button><button class="${onlyLeft?'on':''}" onclick="onlyLeft=true;refresh()">남은 것만</button>`+
