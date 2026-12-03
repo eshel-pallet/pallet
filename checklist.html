@@ -173,6 +173,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 .foot .ttl{font-size:20px;font-weight:800;color:var(--ink)}.foot .ttl span{color:#c0392b}
 .foot .ver{opacity:.8}.foot a{color:var(--mute);text-decoration:none}
 @media (max-width:700px){header{padding:5px 8px}header h1{font-size:15px}}
+.mixt th,.mixt td{white-space:nowrap}.mixt .c0{position:sticky;left:0;z-index:4;background:#f6f8fb;width:calc(72px*var(--s));min-width:calc(72px*var(--s));max-width:calc(72px*var(--s));font-weight:900;font-size:max(calc(20px*var(--s)),14px);color:#5b3fa0;border-right:1px solid var(--line)}.mixt thead .c0{z-index:8;color:var(--navy);font-size:max(calc(18px*var(--s)),14px)}.mixt .c1{left:calc(72px*var(--s))}.mixnote{font-weight:800;color:#c9d6e8;padding:6px 4px}
 </style></head><body class="home">
 <div id="home"></div>
 <header id="hd" style="display:none">
@@ -193,7 +194,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 <script>
 let API='https://script.google.com/macros/s/AKfycbwehhEsRDOCmftOCrgg1Wn5rnJLZPfqE9jg8U3gpnAowb8rMPoWwPs5eNj4QnV58CsI3A/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiMain',q);API=localStorage.getItem('apiMain')||'';}catch(e){}}
-const APP_VER='2.8',APP_DATE='2026.12.01';
+const APP_VER='3.0',APP_DATE='2026.12.03';
 const $=id=>document.getElementById(id);
 const tpOf=b=>{const l=b.lines&&b.lines[0];return l&&l.tp&&l.tp.length?l.tp:null;};
 const tpTxt=b=>{const t=tpOf(b);return t?t.map(x=>x[0]+' '+x[1]).join(' · '):'';};
@@ -220,6 +221,8 @@ let SITE=null,PO=null,mode='work',timer=null,busy=false,cur=null;
 let wD=[],pD=[],dD=[],wIdx={},pIdx={},boxDong={};
 let both=false,selMode=false,sel=new Set(),lastBatch=null,bmsg='';
 let wCat='전체',wLeft=false,pType='전체',pReady=false,dTypeJump=0,dGrp='';
+let KIND='';   // 현장 구분 (선출고/유리도어/픽스판넬/손잡이도어)
+const isMix=()=>['유리도어','픽스판넬'].includes(KIND)&&SITE&&SITE.dong.length>1;   // 유리도어·픽스판넬: 타입 혼적 → 동별을 한 표로
 
 // ---------- 홈 ----------
 function saveApi(){const v=($('apiin').value||'').trim();if(!v.startsWith('http')){alert('https://script.google.com/... 로 시작하는 주소를 붙여 넣어 주세요');return;}try{localStorage.setItem('apiMain',v);}catch(e){}API=v;showHome();}
@@ -266,6 +269,8 @@ async function loadSite(po){
  $('wrap').innerHTML='<div class="empty">불러오는 중…</div>';
  try{const r=await get('action=site&po='+encodeURIComponent(po));
   if(!r.ok){$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">'+esc(r.msg||'오류')+'</div>';return;}
+  KIND=(lastSites.find(s=>s.po===po)||{}).kind||'';
+  if(!KIND){try{const s=await get('action=sites');if(s.ok){lastSites=s.sites||[];KIND=(lastSites.find(x=>x.po===po)||{}).kind||'';}}catch(e){}}
   SITE=r;OVR=new Set(r.ovr||[]);$('admb').style.display=ADMIN?'inline-block':'none';indexAll();$('ht').textContent=r.site;$('s').textContent='PO '+poTxt(r.po);
   if(!SITE.work.length&&SITE.pack.length)mode='pack';
   setMode(mode,true);netOk(true);timer=setInterval(poll,5000);
@@ -352,6 +357,7 @@ function renderTools(){
   T.innerHTML=py.map(p=>{const ids=SITE.pack.map((b,i)=>[b,i]).filter(([b])=>p==='전체'||b.pyeong===p);const all=ids.length&&ids.every(([b,i])=>pstat(i)==='done');return `<button class="${pType===p?'on':''} ${all?'ok':''}" onclick="pType='${p}';refresh()">${p}${all?' ✔':''}</button>`;}).join('')+
    `<button class="tg ${pReady?'on':''}" onclick="pReady=!pReady;refresh()">포장 가능만</button>`;
  }else{
+  if(isMix()){T.innerHTML='<span class="mixnote">타입 혼적 · 한 표로 보기</span>';return;}
   T.innerHTML=SITE.dong.map((t,i)=>{if(!inG(t))return '';const st=typeAllDone(t);return `<button class="${st?'ok':''}" onclick="jump(${i})">${esc(tn(t))}${st?' ✔':''}</button>`;}).join('');
  }
 }
@@ -404,7 +410,20 @@ function clickPack(i){const b=SITE.pack[i];
  openModal({k:'p',i});}
 
 // ---------- 동별 표 ----------
+function buildDongMix(){   // 유리도어·픽스판넬: 원본 동별리스트처럼 타입 구분선 없이 한 표 (박스번호 앞에 타입)
+ const nk=s=>String(s).split(/(\d+)/).map(t=>/^\d+$/.test(t)?t.padStart(8,'0'):t).join('');
+ const ds=[...new Set(SITE.dong.flatMap(T=>T.cols.map(c=>c.dong)))].sort((a,b)=>nk(a)<nk(b)?-1:nk(a)>nk(b)?1:0);
+ let h=`<div id="dongroot"><div id="blkM"><h2 class="tt">동별 <small class="tgn">타입 혼적</small><span class="ban no" id="banM"></span></h2><table class="mixt"><thead><tr><th class="c0">타입</th><th class="c1">BOX</th>${ds.map(d=>`<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>`;
+ let lastBlk=null,bn=0;
+ SITE.dong.forEach((T,ti)=>T.rows.forEach((r,ri)=>{const pb=bs0(r.box) in pIdx?SITE.pack[pIdx[bs0(r.box)]]:null,blk=pb&&pb.lines[0]&&pb.lines[0].blk;
+  if(blk&&blk!==lastBlk){bn++;lastBlk=blk;h+=`<tr class="blkrow"><td colspan="${ds.length+2}">▼ 블록 ${bn} · 박스 세로 ${esc(blk)} (같은 파렛트 묶음)</td></tr>`;}
+  h+=`<tr class="boxstart"><td class="c0">${esc(tn(T))}</td><td class="c1" id="bx${ti}_${ri}">${esc(lab(r.box,tn(T)))}</td>`;
+  ds.forEach(d=>{const ci=T.cols.findIndex(c=>c.dong===d);h+=ci<0?'<td class="cell zero"><div class="main">-</div></td>':`<td class="cell" id="c${ti}_${ri}_${ci}" onclick="clickDong(${ti},${ri},${ci})"></td>`;});
+  h+='</tr>';}));
+ $('wrap').innerHTML=h+'</tbody></table></div></div>';paintDongAll();
+}
 function buildDong(){
+ if(isMix())return buildDongMix();
  let html='<div id="dongroot">';
  SITE.dong.forEach((T,ti)=>{
   if(!inG(T))return;
@@ -441,6 +460,8 @@ function paintDong(ti,ri,ci){
  td.className=cls;
 }
 function paintBoxes(){
+ if(isMix()){let n=0,f=0,t=0;SITE.dong.forEach((T,ti)=>T.rows.forEach((r,ri)=>{const s=boxStat(r.box),e=$(`bx${ti}_${ri}`);t++;if(e)e.className='c1'+(s==='done'?' dn':s==='part'?' prt':s==='ready'?' rdy':'');if(s)n++;if(s==='done')f++;}));
+  const b=$('banM');if(b){if(!n)b.style.display='none';else{b.style.display='';const all=f===t;b.className='ban'+(all?'':' no');b.textContent=all?'✔ 전 박스 포장 완료 — 동별 시작 가능':`포장 완료 ${f}/${t}박스`;}}return;}
  SITE.dong.forEach((T,ti)=>{let n=0,f=0;T.rows.forEach((r,ri)=>{const s=boxStat(r.box),e=$(`bx${ti}_${ri}`);if(!e)return;
   e.className='c1'+(s==='done'?' dn':s==='part'?' prt':s==='ready'?' rdy':'');if(s)n++;if(s==='done')f++;});
   const b=$('ban'+ti);if(b){if(!n)b.style.display='none';else{b.style.display='';const all=f===T.rows.length;b.className='ban'+(all?'':' no');b.textContent=all?'✔ 전 품목 포장 완료 — 동별 시작 가능':`포장 완료 ${f}/${T.rows.length}박스`;}}});
