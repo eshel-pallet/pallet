@@ -173,7 +173,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 .foot .ttl{font-size:20px;font-weight:800;color:var(--ink)}.foot .ttl span{color:#c0392b}
 .foot .ver{opacity:.8}.foot a{color:var(--mute);text-decoration:none}
 @media (max-width:700px){header{padding:5px 8px}header h1{font-size:15px}}
-.mixt th,.mixt td{white-space:nowrap}.mixt .c0{position:sticky;left:0;z-index:4;background:#f6f8fb;width:calc(72px*var(--s));min-width:calc(72px*var(--s));max-width:calc(72px*var(--s));font-weight:900;font-size:max(calc(20px*var(--s)),14px);color:#5b3fa0;border-right:1px solid var(--line)}.mixt thead .c0{z-index:8;color:var(--navy);font-size:max(calc(18px*var(--s)),14px)}.mixt .c1{left:calc(72px*var(--s))}.mixnote{font-weight:800;color:#c9d6e8;padding:6px 4px}
+.mixt th,.mixt td{white-space:nowrap}.mixt .c0{position:sticky;left:0;z-index:4;background:#f6f8fb;width:var(--c0w);min-width:var(--c0w);max-width:var(--c0w);font-weight:900;font-size:max(calc(20px*var(--s)),14px);color:#5b3fa0;border-right:1px solid var(--line)}.mixt thead .c0{z-index:8;color:var(--navy);font-size:max(calc(18px*var(--s)),14px)}.mixt .c1{left:var(--c0w)}.mixnote{font-weight:800;color:#c9d6e8;padding:6px 4px}
 </style></head><body class="home">
 <div id="home"></div>
 <header id="hd" style="display:none">
@@ -194,7 +194,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 <script>
 let API='https://script.google.com/macros/s/AKfycbwehhEsRDOCmftOCrgg1Wn5rnJLZPfqE9jg8U3gpnAowb8rMPoWwPs5eNj4QnV58CsI3A/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiMain',q);API=localStorage.getItem('apiMain')||'';}catch(e){}}
-const APP_VER='3.0',APP_DATE='2026.12.03';
+const APP_VER='3.1',APP_DATE='2026.12.03';
 const $=id=>document.getElementById(id);
 const tpOf=b=>{const l=b.lines&&b.lines[0];return l&&l.tp&&l.tp.length?l.tp:null;};
 const tpTxt=b=>{const t=tpOf(b);return t?t.map(x=>x[0]+' '+x[1]).join(' · '):'';};
@@ -411,9 +411,10 @@ function clickPack(i){const b=SITE.pack[i];
 
 // ---------- 동별 표 ----------
 function buildDongMix(){   // 유리도어·픽스판넬: 원본 동별리스트처럼 타입 구분선 없이 한 표 (박스번호 앞에 타입)
- const nk=s=>String(s).split(/(\d+)/).map(t=>/^\d+$/.test(t)?t.padStart(8,'0'):t).join('');
- const ds=[...new Set(SITE.dong.flatMap(T=>T.cols.map(c=>c.dong)))].sort((a,b)=>nk(a)<nk(b)?-1:nk(a)>nk(b)?1:0);
- let h=`<div id="dongroot"><div id="blkM"><h2 class="tt">동별 <small class="tgn">타입 혼적</small><span class="ban no" id="banM"></span></h2><table class="mixt"><thead><tr><th class="c0">타입</th><th class="c1">BOX</th>${ds.map(d=>`<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>`;
+ // 동 열 순서 = 원본 동별리스트 순서 그대로 (정렬하지 않음. 타입마다 원본 순서를 지키며 합침)
+ const ds=[];SITE.dong.forEach(T=>{let prev=-1;T.cols.forEach(c=>{const i=ds.indexOf(c.dong);if(i<0){ds.splice(prev+1,0,c.dong);prev++;}else prev=i;});});
+ const mx=Math.max(2,...SITE.dong.map(T=>String(tn(T)).length));
+ let h=`<div id="dongroot"><div id="blkM"><h2 class="tt">동별 <small class="tgn">타입 혼적</small><span class="ban no" id="banM"></span></h2><table class="mixt" style="--c0w:calc(${mx*15+22}px*var(--s))"><thead><tr><th class="c0">타입</th><th class="c1">BOX</th>${ds.map(d=>`<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>`;
  let lastBlk=null,bn=0;
  SITE.dong.forEach((T,ti)=>T.rows.forEach((r,ri)=>{const pb=bs0(r.box) in pIdx?SITE.pack[pIdx[bs0(r.box)]]:null,blk=pb&&pb.lines[0]&&pb.lines[0].blk;
   if(blk&&blk!==lastBlk){bn++;lastBlk=blk;h+=`<tr class="blkrow"><td colspan="${ds.length+2}">▼ 블록 ${bn} · 박스 세로 ${esc(blk)} (같은 파렛트 묶음)</td></tr>`;}
