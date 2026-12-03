@@ -37,6 +37,9 @@ body.selmode .wrap{padding-bottom:170px}
 .bd{border-radius:6px;padding:1px 8px;font-weight:900;font-size:calc(13px*var(--f))}
 .bd.bor{background:#ece9fd;color:#3c3489}
 .bd.cut{background:#e5e8ee;color:#6b7686}.bd.cut.part{background:var(--orange);color:#a24400}.bd.cut.done{background:#d3f3da;color:#1d6b2f}
+.pr .prev{flex:none;width:calc(190px*var(--f));display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--line);padding:4px;text-align:center;font-weight:900}
+.pr .prev b{font-size:calc(24px*var(--f));line-height:1.1}.pr .prev small{font-size:calc(13px*var(--f));font-weight:800}
+.pr .prev.ok{background:#2f9e44;color:#fff}.pr .prev.mid{background:var(--orange);color:#a24400}.pr .prev.no{background:#eef1f5;color:#8a97a8}
 .pr .q{flex:none;width:calc(190px*var(--f));display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid var(--line);border-radius:0 10px 10px 0;padding:4px}
 .pr .q b{font-weight:900;font-size:calc(34px*var(--f));line-height:1.05}
 .pr .q small{font-size:calc(13px*var(--f));color:#5b6b82;font-weight:700}
@@ -114,7 +117,7 @@ body.selmode .wrap{padding-bottom:170px}
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.4',APP_DATE='2026.11.27';
+const APP_VER='0.5',APP_DATE='2026.11.27';
 const MC=[['#1D9E75','#0F6E56'],['#BA7517','#854F0B'],['#534AB7','#3C3489'],['#D4537E','#993556'],['#378ADD','#185FA5'],['#639922','#3B6D11']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -181,12 +184,14 @@ function rowHtml(p){
  let meta='';
  if(p.f&&p.f['부재']&&p.f['부재']!=='뒷판')meta+=`<span>${esc(p.f['부재'])}</span>`;
  if(p.f&&p.f['개소'])meta+=`<span class="bd bor">보링 ${p.f['개소']}개소</span>`;
- if(proc!=='재단'&&p.procs.indexOf('재단')>=0){const cd=dOf('재단',p),cc=cd>=q?'done':cd>0?'part':'';meta+=`<span class="bd cut ${cc}">재단 ${cd}/${q}${cc==='done'?' ✔':''}</span>`;}
+ const pv=prevOf(p);let prev='';
+ if(pv){const pd=dOf(pv,p);prev=pd>=q?`<div class="prev ok"><b>${esc(pv)} 완료 ✔</b><small>작업 가능</small></div>`:pd>0?`<div class="prev mid"><b>${esc(pv)} ${pd} / ${q}</b><small>${pd>d?`${pd-d}장 더 가능`:'재단 기다리는 중'}</small></div>`:`<div class="prev no"><b>${esc(pv)} 전</b><small>아직 안 넘어옴</small></div>`;}
  return `<div class="pr ${done?'done':part?'part':''} ${sel.has(p.no)?'sel':''}" style="--mc:${c[0]};--mt:${c[1]}" onclick="clickRow('${esc(p.no)}')">
-  <div class="no">${esc(p.no)}</div>
+  <div class="no">${esc(p.no)}</div>${prev}
   <div class="mid"><div class="sz">${sizeTxt(p)}<span class="mat">${esc(p.mat)}</span></div>${meta?`<div class="meta">${meta}</div>`:''}</div>
   <div class="q"><b>${done?'✔ '+q:d+' / '+q}</b><small>${done?'완료':part?'남은 '+(q-d)+'장':'장'}</small></div></div>`;
 }
+function prevOf(p){const i=p.procs.indexOf(proc);return i>0?p.procs[i-1]:'';}
 function renderList(){
  const keep=$('wrap').scrollTop;const L=partsOf(proc).filter(p=>!onlyLeft||dOf(proc,p)<p.q);
  $('wrap').innerHTML='<div class="list">'+(L.length?L.map(rowHtml).join(''):'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';$('wrap').scrollTop=keep;
@@ -203,7 +208,7 @@ function renderModal(){
  if(!cur)return;const p=partBy(cur.no);if(!p){closeM();return;}const q=p.q,d=dOf(proc,p),left=q-d;
  const keep=$('n')?$('n').value:'',keepM=$('m')?$('m').textContent:'';
  $('mb').innerHTML=`<h2>${esc(proc)} · ${esc(p.no)}</h2><div class="info" style="font-size:30px;font-weight:900;color:var(--navy)">${sizeTxt(p)}</div>
- <div class="info">${esc(p.mat)} · ${p.t}T${p.f&&p.f['개소']?` · 보링 ${p.f['개소']}개소`:''}${proc!=='재단'&&p.procs.indexOf('재단')>=0?` · 재단 ${dOf('재단',p)}/${q}`:''}</div>
+ <div class="info">${esc(p.mat)} · ${p.t}T${p.f&&p.f['개소']?` · 보링 ${p.f['개소']}개소`:''}${prevOf(p)?` · ${esc(prevOf(p))} ${dOf(prevOf(p),p)}/${q}`:''}</div>
  <div class="tagnote">입력하면 '태그를 인쇄할까요?' 를 물어봅니다 (O = 이번 수량으로 A5 태그 1장)</div>
  <div class="big">전체 <b>${q}</b>장 · 지금까지 <b>${d}</b> · <b style="color:#c0392b">남은 ${left}</b></div>
  <button class="btn ok" ${left===0||busy?'disabled':''} onclick="act('add',${left})">전부 완료 (남은 ${left}장)</button>
