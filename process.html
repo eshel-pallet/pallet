@@ -212,6 +212,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 .wr.lock{background:#e9ecef;border-style:dashed}.wr.lock>*:not(.bpv){opacity:.3}.wr.lock .bpv.no{background:#dde1e6}
 .bp .bd.cb{background:#e7f0fb;color:#185fa5}.bp .bd.hd{background:#fff0e0;color:#854f0b}
 .tag td .sb{font-size:10pt}
+.lnote{font-size:13px;color:#7a6a99;text-align:center;min-height:18px;margin-top:4px}
 .tagnote{background:#eef6ff;border:1px solid #9cc3f0;border-radius:8px;padding:6px 10px;margin:4px 0 10px;font-size:13px;font-weight:700;color:#1f3a5f}
 .card .pg{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#44546a;margin-top:4px}
 .card .pg span{width:44px}.card .pg em{font-style:normal;width:130px;text-align:right}
@@ -273,7 +274,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.11',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.12',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -344,14 +345,19 @@ async function showHome(){
  if(!API){document.body.className='home';['hd','modes','tools','wrap'].forEach(i=>$(i).style.display='none');$('home').style.display='flex';
   $('home').innerHTML='<div class="hero"><div class="brand">ESHEL</div><h1>에셀 생산 체크리스트</h1><div class="sub">작업 · 포장 · 동별 한 번에 확인</div></div><div class="hint">처음 한 번만: 서버(구글 앱스 스크립트) 웹 앱 주소를 붙여 넣고 저장하세요.</div><input id="apiin" style="width:100%;font-size:15px;padding:10px;border:2px solid #aab6c8;border-radius:10px" placeholder="https://script.google.com/macros/s/.../exec"><button class="btn ok" style="margin-top:10px" onclick="saveApi()">저장</button>';return;}
  document.body.className='home';['hd','modes','tools','wrap'].forEach(i=>$(i).style.display='none');$('home').style.display='flex';
- $('home').innerHTML='<div class="hero"><div class="brand">ESHEL · 업그레이드 시험판</div><h1>에셀 공정관리</h1><div class="sub">진척과 실적 · 재단부터 동별까지</div></div><div class="hint">작업할 현장(PO)을 눌러 주세요</div><div id="chips" class="chips"></div><div id="list">불러오는 중…</div>'+
+ $('home').innerHTML='<div class="hero"><div class="brand">ESHEL · 업그레이드 시험판</div><h1>에셀 공정관리</h1><div class="sub">진척과 실적 · 재단부터 동별까지</div></div><div class="hint">작업할 현장(PO)을 눌러 주세요</div><div id="chips" class="chips"></div><div id="list">불러오는 중…</div><div id="lnote" class="lnote"></div>'+
  `<div class="foot"><div class="ttl">에셀 공정관리 (업그레이드 시험판)</div><div class="ver">화면 ${APP_VER} · ${APP_DATE} · <span id="sver">서버 확인 중…</span></div><div class="ver">현장용 체크리스트 3.1 / 서버 2.0 기반 — 시험 서버 전용</div>
  <div class="sp">선출고 · 유리도어 · 픽스판넬 · 손잡이도어 &nbsp;|&nbsp; 작업 · 포장 · 동별 연동</div><div>개발 : 서동원 &nbsp;·&nbsp; Claude(Anthropic) 활용 개발</div>
  <div>문의 : <a href="tel:01087710442">010-8771-0442</a></div><div>© 2026 서동원. All rights reserved.</div><div class="ver">무단 복제·배포를 금합니다.</div></div>`;
  const bar=(a,t)=>`<div class="bar"><i style="width:${t?a/t*100:0}%"></i></div>`;
+ // [0.12] 마지막으로 받은 현장 목록을 이 기기에 저장해 두고, 홈을 열자마자 먼저 보여 준 뒤 서버 숫자로 바꿔 끼움
+ const CK='eshel_up_home_'+API.slice(-12),note=t=>{if($('lnote'))$('lnote').textContent=t;};
+ let fresh=false;
+ try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.sites){lastSites=c.sites;PSITES=c.psites||[];paintList();note('최신 숫자로 바꾸는 중…');}}catch(e){}
  const load=async()=>{try{const r=await get('action=sites');if(!r.ok)throw 0;if($('sver'))$('sver').textContent='서버 '+(r.ver||'1.2 이하 (Code.gs 새 버전 배포 필요)');
-    lastSites=r.sites;PSITES=r.psites||[];paintList();
- }catch(e){$('list').innerHTML='<div class="hint" style="color:#b02a2a">서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.</div>';}};
+    lastSites=r.sites;PSITES=r.psites||[];paintList();note('');fresh=true;
+    try{localStorage.setItem(CK,JSON.stringify({sites:r.sites,psites:r.psites||[],t:Date.now()}));}catch(e){}
+ }catch(e){if(lastSites&&lastSites.length||PSITES.length)note(fresh?'':'서버에 연결할 수 없어 마지막으로 받은 목록을 보여 주는 중입니다');else $('list').innerHTML='<div class="hint" style="color:#b02a2a">서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.</div>';}};
  await load();timer=setInterval(load,10000);
 }
 function goHome(){location.hash='';}
