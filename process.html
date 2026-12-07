@@ -212,6 +212,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 .wr.lock{background:#e9ecef;border-style:dashed}.wr.lock>*:not(.bpv){opacity:.3}.wr.lock .bpv.no{background:#dde1e6}
 .bp .bd.cb{background:#e7f0fb;color:#185fa5}.bp .bd.hd{background:#fff0e0;color:#854f0b}
 .tag td .sb{font-size:10pt}
+body.stale #wrap{opacity:.75}body.stale #prog{color:#ffe94d;font-weight:900}
 .lnote{font-size:13px;color:#7a6a99;text-align:center;min-height:18px;margin-top:4px}
 .tagnote{background:#eef6ff;border:1px solid #9cc3f0;border-radius:8px;padding:6px 10px;margin:4px 0 10px;font-size:13px;font-weight:700;color:#1f3a5f}
 .card .pg{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#44546a;margin-top:4px}
@@ -274,7 +275,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.12',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.13',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -324,6 +325,17 @@ function slotsHtml(m){   // m: {공정이름: {on, go:'클릭 js', done, av, uni
   const st=x.done?'<small class="okm">✔ 완료</small>':x.av>0?`<small><span class="av">가능 ${x.av}${x.unit||''}</span></small>`:'<small>&nbsp;</small>';
   return `<button class="${x.on?'on':''}${x.done?' dn':''}" onclick="${x.go}">${n}${st}</button>`;}).join('');
 }
+// [0.13] 현장 화면 즉시 표시: 마지막으로 받은 현장 내용을 이 기기에 저장 → 다음에 열 때 먼저 보여 주고, 서버 답이 오면 바꿔 끼움
+//        바꿔 끼우기 전(2~3초)에는 숫자가 옛날 것일 수 있어 입력은 잠깐 막음
+let STALE=false;
+const SCK=k=>'eshel_up_site_'+API.slice(-12)+'_'+k;
+function scGet(k){try{return JSON.parse(localStorage.getItem(SCK(k))||'null');}catch(e){return null;}}
+function scPut(k,v){const key=SCK(k);
+ try{const ix=JSON.parse(localStorage.getItem(SCK('_ix'))||'[]').filter(x=>x!==k);ix.unshift(k);
+  ix.slice(8).forEach(x=>localStorage.removeItem(SCK(x)));localStorage.setItem(SCK('_ix'),JSON.stringify(ix.slice(0,8)));   // 최근 8개 현장만
+  localStorage.setItem(key,JSON.stringify(v));}catch(e){try{localStorage.removeItem(key);}catch(_){}}}
+function setStale(on){STALE=on;document.body.classList.toggle('stale',on);}
+document.addEventListener('click',e=>{if(STALE&&e.target.closest&&e.target.closest('#wrap,#selbtn,#bar')){e.stopPropagation();e.preventDefault();toast('최신 숫자를 받는 중입니다. 1~2초 뒤에 눌러 주세요',2000);}},true);
 let PSITES=[];   // [업그레이드] 뒷판(No. 공정) 현장
 function setKind(k){homeKind=k;paintList();}
 function paintList(){
@@ -341,7 +353,7 @@ function paintList(){
    <div class="st2" style="text-align:right"><span class="pct">전체 진행 ${t?Math.round(a/t*100):0}%</span></div></button>`;}).join(''):'<div class="hint">등록된 현장이 없습니다.</div>';
 }
 async function showHome(){
- clearInterval(timer);PO=null;SITE=null;
+ setStale(false);clearInterval(timer);PO=null;SITE=null;
  if(!API){document.body.className='home';['hd','modes','tools','wrap'].forEach(i=>$(i).style.display='none');$('home').style.display='flex';
   $('home').innerHTML='<div class="hero"><div class="brand">ESHEL</div><h1>에셀 생산 체크리스트</h1><div class="sub">작업 · 포장 · 동별 한 번에 확인</div></div><div class="hint">처음 한 번만: 서버(구글 앱스 스크립트) 웹 앱 주소를 붙여 넣고 저장하세요.</div><input id="apiin" style="width:100%;font-size:15px;padding:10px;border:2px solid #aab6c8;border-radius:10px" placeholder="https://script.google.com/macros/s/.../exec"><button class="btn ok" style="margin-top:10px" onclick="saveApi()">저장</button>';return;}
  document.body.className='home';['hd','modes','tools','wrap'].forEach(i=>$(i).style.display='none');$('home').style.display='flex';
@@ -370,16 +382,21 @@ async function loadSite(po){
  clearInterval(timer);PO=po;both=false;document.body.classList.remove('both');selMode=false;sel.clear();lastBatch=null;bmsg='';document.body.classList.remove('selmode');$('bar').style.display='none';$('selbtn').className='hb';$('selbtn').textContent='여러 칸 선택';
  document.body.className='';$('home').style.display='none';
  ['hd'].forEach(i=>$(i).style.display='flex');$('modes').style.display='';$('tools').style.display='flex';$('wrap').style.display='block';
- $('wrap').innerHTML='<div class="empty">불러오는 중…</div>';
+ SITE=null;$('wrap').innerHTML='<div class="empty">불러오는 중…</div>';
+ {const c=scGet('c:'+po);if(c){setStale(true);await applySite(c,po,false);}}
  try{const r=await get('action=site&po='+encodeURIComponent(po));
-  if(!r.ok){$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">'+esc(r.msg||'오류')+'</div>';return;}
+  if(PO!==po||PVON)return;
+  if(!r.ok){setStale(false);$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">'+esc(r.msg||'오류')+'</div>';return;}
+  scPut('c:'+po,r);const was=STALE;setStale(false);applySite(r,po,was);netOk(true);timer=setInterval(poll,5000);
+ }catch(e){setStale(false);if(!SITE)$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">서버에 연결할 수 없습니다.</div>';else{netOk(false);timer=setInterval(poll,5000);}}
+}
+async function applySite(r,po,keepMode){   // [0.13] 받은 현장 내용으로 화면 그리기 (keepMode: 저장본을 보던 중이면 보던 탭 유지)
   KIND=(lastSites.find(s=>s.po===po)||{}).kind||'';
   if(!KIND){try{const s=await get('action=sites');if(s.ok){lastSites=s.sites||[];KIND=(lastSites.find(x=>x.po===po)||{}).kind||'';}}catch(e){}}
   SITE=r;OVR=new Set(r.ovr||[]);$('admb').style.display=ADMIN?'inline-block':'none';indexAll();$('ht').textContent=r.site;$('s').textContent='PO '+poTxt(r.po);
-  mode=hasCut()?'cut':(mode==='cut'?'work':mode);cLeft=false;   // 재단이 있는 현장은 첫 공정(재단)부터
-  if(!SITE.work.length&&SITE.pack.length)mode='pack';
-  setMode(mode,true);netOk(true);timer=setInterval(poll,5000);
- }catch(e){$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">서버에 연결할 수 없습니다.</div>';}
+  if(!keepMode){mode=hasCut()?'cut':(mode==='cut'?'work':mode);cLeft=false;   // 재단이 있는 현장은 첫 공정(재단)부터
+   if(!SITE.work.length&&SITE.pack.length)mode='pack';}
+  setMode(mode,true);if(STALE)$('prog').textContent='최신 숫자로 바꾸는 중…';
 }
 function indexAll(){
  wD=SITE.work.map(x=>x.d);cD=(SITE.cut||[]).map(x=>x?x.d:0);pD=SITE.pack.map(x=>x.d);dD=SITE.dong.map(T=>T.rows.map(x=>x.d.slice()));
@@ -767,15 +784,19 @@ async function open(po){
  $('bothbtn').style.display='none';$('admb').style.display='none';$('prog').textContent='';selBtn();
  $('ht').textContent='';$('s').textContent='PO '+po;$('modes').innerHTML='';$('tools').innerHTML='';
  $('wrap').innerHTML='<div class="empty">불러오는 중…</div>';
+ {const c=scGet('p:'+po);if(c){setStale(true);apply(c,false);}}
  try{const r=await get('action=psite&po='+encodeURIComponent(po));
   if(!PVON||PO!==po)return;
-  if(!r.ok){$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">'+esc(r.msg||'오류')+'</div>';return;}
-  S=r.site;PARTS=r.parts;DONE=r.done;netOk(true);
+  if(!r.ok){setStale(false);$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">'+esc(r.msg||'오류')+'</div>';return;}
+  scPut('p:'+po,r);const was=STALE;setStale(false);apply(r,was);netOk(true);pt=setInterval(poll,10000);
+ }catch(e){setStale(false);netOk(false);if(!S)$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">서버에 연결할 수 없습니다.</div>';else pt=setInterval(poll,10000);}
+}
+function apply(r,keep){   // [0.13] 받은 뒷판 현장 내용으로 화면 그리기 (keep: 저장본을 보던 중이면 보던 공정 유지)
+  S=r.site;PARTS=r.parts;DONE=r.done;
   matIdx={};PARTS.forEach(p=>{if(!(p.mat in matIdx))matIdx[p.mat]=Object.keys(matIdx).length;});
-  proc=S.procs[0];onlyLeft=false;
+  if(!keep||S.procs.indexOf(proc)<0){proc=S.procs[0];onlyLeft=false;}
   $('ht').innerHTML=`<span class="bkh" style="background:${KC[bk(S)]}">${bk(S)}</span>`+esc(S.name);$('s').textContent=`PO ${S.po} · ${S.item} · ${S.cls}`;
-  refresh();pt=setInterval(poll,10000);
- }catch(e){netOk(false);$('wrap').innerHTML='<div class="empty" style="color:#b02a2a">서버에 연결할 수 없습니다.</div>';}
+  refresh();if(STALE)$('prog').textContent='최신 숫자로 바꾸는 중…';
 }
 function stop(){
  if(!PVON)return;clearInterval(pt);PVON=false;S=null;cur=null;askList=null;selMode=false;sel.clear();
