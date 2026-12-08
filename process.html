@@ -230,6 +230,8 @@ body.stale #wrap{opacity:.75}body.stale #prog{color:#ffe94d;font-weight:900}
 .tag .e{font-size:30pt;font-weight:900;letter-spacing:.5px}
 .tag .no{text-align:center;margin-top:9mm;font-size:30pt;font-weight:900}
 .tag .nm{font-size:12.5pt}
+.tag{overflow:hidden;box-sizing:border-box}.tag.edg{padding:9mm 11mm}.tag.edg td{padding:2.1mm 2mm}.tag.edg .no{margin-top:3mm;font-size:28pt}
+.tag .tdw{margin-top:3mm;border:1.2px solid #000;padding:2mm 3mm}.tag .tdl{font-size:12pt;font-weight:700;margin-bottom:1mm}.tag .tdw svg{display:block;width:100%;height:auto}
 .tag .test{text-align:center;margin-top:6mm;font-size:12pt;border:1.2px dashed #000;padding:2mm}
 @media print{
  @page{size:A5 portrait;margin:0}
@@ -307,7 +309,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.15',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.16',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -574,16 +576,17 @@ const cutBase=c=>c.base==='유리규격'?'유리규격 기준':c.base==='마감-
 const hdTxt=c=>c.hd&&c.hd.length?'손잡이 '+c.hd.join(' + '):'';
 const edgeTxt=c=>c.ew!==undefined?`${c.face||((c.ew+c.eh)+'면')} · 폭 ${c.ew} · 높이 ${c.eh}`:'';
 // 엣지 위치 그림: 긴 쪽을 가로로, 비율은 실물대로, 변 옆 숫자 = 그 변의 길이, ▲ = 엣지 붙이는 변, 줄무늬 = 결(높이 방향)
-function edgeSvg(w,h,ew,eh,W,H,fs,id){
+function edgeSvg(w,h,ew,eh,W,H,fs,id,mono){   // mono: 태그 인쇄용 (검정 단색)
  w=Number(w);h=Number(h);ew=Number(ew)||0;eh=Number(eh)||0;if(!w||!h)return '';
  const hor=h>=w,L=hor?h:w,S=hor?w:h,a=fs*0.5,hE=hor?eh:ew,vE=hor?ew:eh;
  const lab=String(S).length*fs*0.62+a+10,aw=W-lab-a*2-12,ah=H-fs-a*4-14;
  const k=Math.min(aw/L,ah/S),lw=Math.max(L*k,40),sh=Math.max(S*k,16),x=lab+(aw-lw)/2,y=fs+a*2+10+(ah-sh)/2;
- let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse">${hor?'<line x1="0" y1="3" x2="6" y2="3" stroke="#c9d3e0"/>':'<line x1="3" y1="0" x2="3" y2="6" stroke="#c9d3e0"/>'}</pattern></defs>`;
- s+=`<rect x="${x}" y="${y}" width="${lw}" height="${sh}" fill="url(#${id})" stroke="#17345c" stroke-width="2"/>`;
- s+=`<text x="${x+lw/2}" y="${y-(hE>=2?a*2+6:a)-4}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#17345c">${L}</text>`;
- s+=`<text x="${x-(vE>=1?a+6:4)}" y="${y+sh/2+fs*0.35}" text-anchor="end" font-size="${fs}" font-weight="800" fill="#17345c">${S}</text>`;
- const tri=(px,py,d)=>{const p=d==='u'?`${px-a},${py+a} ${px+a},${py+a} ${px},${py}`:d==='d'?`${px-a},${py-a} ${px+a},${py-a} ${px},${py}`:d==='r'?`${px-a},${py-a} ${px-a},${py+a} ${px},${py}`:`${px+a},${py-a} ${px+a},${py+a} ${px},${py}`;return `<polygon points="${p}" fill="#c0392b"/>`;};
+ const LC=mono?'#000':'#17345c',TC=mono?'#000':'#c0392b',GC=mono?'#999':'#c9d3e0';
+ let s=`<svg width="${mono?'100%':W}" ${mono?'':`height="${H}"`} viewBox="0 0 ${W} ${H}"><defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse">${hor?`<line x1="0" y1="3" x2="6" y2="3" stroke="${GC}" stroke-width="${mono?0.6:1}"/>`:`<line x1="3" y1="0" x2="3" y2="6" stroke="${GC}" stroke-width="${mono?0.6:1}"/>`}</pattern></defs>`;
+ s+=`<rect x="${x}" y="${y}" width="${lw}" height="${sh}" fill="url(#${id})" stroke="${LC}" stroke-width="2"/>`;
+ s+=`<text x="${x+lw/2}" y="${y-(hE>=2?a*2+6:a)-4}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${LC}">${L}</text>`;
+ s+=`<text x="${x-(vE>=1?a+6:4)}" y="${y+sh/2+fs*0.35}" text-anchor="end" font-size="${fs}" font-weight="800" fill="${LC}">${S}</text>`;
+ const tri=(px,py,d)=>{const p=d==='u'?`${px-a},${py+a} ${px+a},${py+a} ${px},${py}`:d==='d'?`${px-a},${py-a} ${px+a},${py-a} ${px},${py}`:d==='r'?`${px-a},${py-a} ${px-a},${py+a} ${px},${py}`:`${px+a},${py-a} ${px+a},${py+a} ${px},${py}`;return `<polygon points="${p}" fill="${TC}"/>`;};
  if(hE>=1)s+=tri(x+lw/2,y+sh+3,'u');if(hE>=2)s+=tri(x+lw/2,y-3,'d');
  if(vE>=1)s+=tri(x-3,y+sh/2,'r');if(vE>=2)s+=tri(x+lw+3,y+sh/2,'l');
  return s+'</svg>';}
@@ -614,7 +617,8 @@ function clickEdge(k){const c=CUTS()[k];
  openModal({k:'e',i:k});}
 const clsOf=()=>String(PO||'').slice(0,2)==='26'?'주방가구':'일반가구';
 function cutTag(k,n,test){const c=CUTS()[k],ci=c.info||{},hd=KIND==='손잡이도어'?'':hdTxt(ci);   // 손잡이도어는 대·소를 가공에서 나누므로 태그에 안 적음
- return `<div class="tag"><table>
+ const eg=c.e!==null&&ci.ew!==undefined&&(Number(ci.ew)+Number(ci.eh))>0;   // [0.16] 엣지 공정이 있는 줄 → 칸 간격을 줄이고 아래에 엣지 그림
+ return `<div class="tag${eg?' edg':''}"><table>
  <tr><td colspan="2" class="top">${esc(KIND||'재단')}</td></tr>
  <tr><td class="h">P O</td><td>${esc(PO)}</td></tr>
  <tr><td class="h">현장명</td><td class="nm">${esc(SITE.site)}</td></tr>
@@ -622,7 +626,7 @@ function cutTag(k,n,test){const c=CUTS()[k],ci=c.info||{},hd=KIND==='손잡이�
  <tr><td colspan="2">${clsOf()}${hd?' · '+esc(hd):''}</td></tr>
  <tr><td class="h">사이즈<div class="sb">(${cutBase(ci)})</div></td><td class="e">${ci.w} X ${ci.h}</td></tr>
  <tr><td class="h">수량</td><td><span class="e">${n}</span> 개</td></tr>
- </table><div class="no">${esc(c.no)}</div>${test?'<div class="test">시험 인쇄 — 실적에 들어가지 않은 태그입니다</div>':''}</div>`;}
+ </table><div class="no">${esc(c.no)}</div>${eg?`<div class="tdw"><div class="tdl">엣지 위치 · ${esc(edgeTxt(ci))}</div>${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,520,150,26,'tg'+k+'_'+Math.random().toString(36).slice(2,6),true)}</div>`:''}${test?'<div class="test">시험 인쇄 — 실적에 들어가지 않은 태그입니다</div>':''}</div>`;}   // [0.16] 엣지 공정이 있는 줄만 태그 아래에 엣지 위치 그림
 function cutPrint(html){$('print').innerHTML=html;document.body.classList.add('pvprint');setTimeout(()=>window.print(),50);}
 function cutSample(){if(CUTS().length)cutPrint(cutTag(0,CUTS()[0].q,true));}
 function cutAskPrint(list){list=list.filter(x=>x.n>0);if(!list.length)return;cutAsk=list;
