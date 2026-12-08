@@ -262,6 +262,8 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 .cr{display:grid;align-items:stretch;border:1px solid var(--line);border-left:10px solid #7b4fc4;border-radius:10px;margin:0 0 6px;background:#fff;cursor:pointer;color:var(--navy);min-height:calc(96px*var(--f))}
 .cr.ct{grid-template-columns:calc(110px*var(--f)) minmax(0,1fr) calc(220px*var(--f))}
 .cr.ce{grid-template-columns:calc(110px*var(--f)) calc(170px*var(--f)) 262px minmax(0,1fr) calc(220px*var(--f))}
+.cr.cbo{grid-template-columns:calc(110px*var(--f)) calc(170px*var(--f)) minmax(0,1fr) calc(220px*var(--f))}
+.cr .bd.bo{background:#fde8e8;color:#8a1f1f}
 .cr>div{display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line);min-width:0}
 .cr>div:last-child{border-right:0}
 .cr.chd{min-height:0;background:#eef1f5;border-left-color:#eef1f5;color:#5b6b82;font-size:calc(14px*var(--f));cursor:default;margin-bottom:4px}
@@ -284,7 +286,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 .mst{display:flex;gap:8px;margin:6px 0}.mst>div{flex:1;background:#f1f4f9;border-radius:8px;padding:6px;text-align:center;font-size:14px;color:#5b6b82;font-weight:700}
 .mst b{display:block;font-size:26px;font-weight:900;color:var(--navy)}.mst .cu{background:#fff1e0;color:#8a3d00}.mst .cu b{color:#8a3d00}
 .pr .pb .pbm{display:flex;flex-direction:column;align-items:center;line-height:1.05}.pr .pb .pbm small{font-size:.55em;font-weight:800;margin-top:2px}
-@media (max-width:700px){.cr.ce{grid-template-columns:56px 74px minmax(0,1fr) 84px}.cr.ce>.cdw,.cr.chd>div:nth-child(3){display:none}   /* 핸드폰: 그림은 입력창에서 크게 */
+@media (max-width:700px){.cr.ce,.cr.cbo{grid-template-columns:56px 74px minmax(0,1fr) 84px}.cr.ce>.cdw,.cr.chd>div:nth-child(3){display:none}   /* 핸드폰: 그림은 입력창에서 크게 */
 .cr.ct{grid-template-columns:64px minmax(0,1fr) 92px}
  .cr .cno{font-size:13px}.cr .csz{font-size:19px}.cr .csz .bmat{display:block;margin-left:0;font-size:13px}.cr .cmid{padding:5px 7px}
  .cpv b,.cr .cq b{font-size:16px}.cpv small,.cr .cq small,.cpv .pl{font-size:11px}.cr .cdw svg{width:140px;height:auto}.cr.chd{font-size:10px}.mst b{font-size:18px}}
@@ -309,7 +311,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.17',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.18',APP_DATE='2026.12.09';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -338,17 +340,21 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';
 let SITE=null,PO=null,mode='work',timer=null,busy=false,cur=null;
 let wD=[],pD=[],dD=[],wIdx={},pIdx={},boxDong={};
 // [0.15] 재단·엣지는 No.별 줄(SITE.cuts). 가공 카드는 '순서'(seq)가 같은 No.에 묶임 (손잡이도어는 No.01 → 소·대 두 카드)
-let cD=[],eD=[],cIdx={},cLeft=false,cutAsk=null;
+let cD=[],eD=[],bD=[],cIdx={},cLeft=false,cutAsk=null;   // [0.18] bD = 보링 (null = 그 No.에 해당 공정 없음)
 const CUTS=()=>SITE&&SITE.cuts?SITE.cuts:[];
 const hasCut=()=>CUTS().length>0;
 const hasEdge=()=>CUTS().some(c=>c.e!==null);
-const cDone=k=>cD[k]>=CUTS()[k].q, eDone=k=>eD[k]>=CUTS()[k].q;
-const ckOf=i=>{const k=cIdx[SITE.work[i].seq];return k===undefined?null:k;};   // 가공 카드 i 가 묶인 재단 줄
+const cDone=k=>cD[k]!==null&&cD[k]>=CUTS()[k].q, eDone=k=>eD[k]>=CUTS()[k].q, bDone=k=>bD[k]>=CUTS()[k].q;
+const linkOf=w=>/^No\./.test(w.no||'')?w.no:w.seq;   // 선출고는 넘버(No.), 손잡이·유리·픽스는 순서
+const ckOf=i=>{const k=cIdx[linkOf(SITE.work[i])];return k===undefined?null:k;};   // 가공 카드 i 가 묶인 재단 줄
 const cutOf=i=>ckOf(i)!==null;
-const prevOf=k=>eD[k]!==null&&eD[k]!==undefined?{n:'엣지',d:eD[k]}:{n:'재단',d:cD[k]};   // 가공 바로 앞 공정
+const STG=[['c','재단','cut'],['e','엣지','edge'],['b','보링','bore']],ARR={c:()=>cD,e:()=>eD,b:()=>bD};
+const stv=(k,s)=>{const v=ARR[s]()[k];return v===undefined?null:v;};
+function prevSt(k,s){for(let i=(s?STG.findIndex(x=>x[0]===s):3)-1;i>=0;i--){const v=stv(k,STG[i][0]);if(v!==null)return {n:STG[i][1],d:v,s:STG[i][0]};}return null;}   // 바로 앞에 있는 공정
+const prevOf=k=>prevSt(k,null)||{n:'재단',d:0};   // 가공 바로 앞 공정 (보링 → 엣지 → 재단 중 있는 것)
 const wsum=k=>SITE.work.reduce((a,w,i)=>a+(ckOf(i)===k?wD[i]:0),0);
-const wCap=i=>{const k=ckOf(i);if(k===null)return null;return prevOf(k).d-(wsum(k)-wD[i]);};   // 이 카드에 넣을 수 있는 최대 (같은 No. 다른 카드 몫 빼고)
-const wLock=i=>cutOf(i)&&wCap(i)<=wD[i];
+const wCap=i=>{const k=ckOf(i);if(k===null||!prevSt(k,null))return null;return prevOf(k).d-(wsum(k)-wD[i]);};   // 이 카드에 넣을 수 있는 최대 (같은 No. 다른 카드 몫 빼고)
+const wLock=i=>cutOf(i)&&wCap(i)!==null&&wCap(i)<=wD[i];
 let both=false,selMode=false,sel=new Set(),lastBatch=null,bmsg='';
 let wCat='전체',wLeft=false,pType='전체',pReady=false,dTypeJump=0,dGrp='';
 let KIND='';   // 현장 구분 (선출고/유리도어/픽스판넬/손잡이도어)
@@ -388,9 +394,9 @@ function paintList(){
  const list=lastSites.filter(s=>homeKind==='전체'||(s.kind||'기타')===homeKind);
  const plist=PSITES.filter(s=>homeKind==='전체'||homeKind===bk(s));
  const pcards=plist.map(s=>`<button class="card bkc" style="--kc:${KC[bk(s)]}" onclick="location.hash='#p:'+encodeURIComponent('${esc(s.po)}')"><div class="bkl">${bk(s)}</div><div class="top"><div class="po">PO ${esc(s.po)}</div><span class="kd">SWC · ${esc(s.cls)}</span></div><div class="nm">${esc(s.name)}</div>${s.prog.map(g=>`<div class="pg"><span>${esc(g.proc)}</span>${bar(g.done,g.total)}<em>${g.done.toLocaleString()} / ${g.total.toLocaleString()}장</em></div>`).join('')}</button>`).join('');
- L.innerHTML=(list.length||pcards)?pcards+list.map(s=>{const k=s.stat,a=k.work.f+k.pack.f+k.dong.f+(k.cut?k.cut.f:0)+(k.edge?k.edge.f:0),t=k.work.t+k.pack.t+k.dong.t+(k.cut?k.cut.t:0)+(k.edge?k.edge.t:0),c=KC[s.kind]||'#8a97a8';
+ L.innerHTML=(list.length||pcards)?pcards+list.map(s=>{const k=s.stat,a=k.work.f+k.pack.f+k.dong.f+(k.cut?k.cut.f:0)+(k.edge?k.edge.f:0)+(k.bore?k.bore.f:0),t=k.work.t+k.pack.t+k.dong.t+(k.cut?k.cut.t:0)+(k.edge?k.edge.t:0)+(k.bore?k.bore.t:0),c=KC[s.kind]||'#8a97a8';
   return `<button class="card" style="--kc:${c}" onclick="openSite('${esc(s.po)}')"><div class="top"><div class="po">PO ${esc(poTxt(s.po))}</div>${s.kind?`<span class="kd">${esc(s.kind)}</span>`:''}</div><div class="nm">${esc(s.site)}</div>
-   ${k.cut&&k.cut.t?`<div class="st2"><b>재단</b> ${k.cut.f}/${k.cut.t}줄 ${bar(k.cut.f,k.cut.t)}</div>`:''}${k.edge&&k.edge.t?`<div class="st2"><b>엣지</b> ${k.edge.f}/${k.edge.t}줄 ${bar(k.edge.f,k.edge.t)}</div>`:''}<div class="st2"><b>작업</b> ${k.work.f}/${k.work.t}줄 ${bar(k.work.f,k.work.t)}</div>
+   ${k.cut&&k.cut.t?`<div class="st2"><b>재단</b> ${k.cut.f}/${k.cut.t}줄 ${bar(k.cut.f,k.cut.t)}</div>`:''}${k.edge&&k.edge.t?`<div class="st2"><b>엣지</b> ${k.edge.f}/${k.edge.t}줄 ${bar(k.edge.f,k.edge.t)}</div>`:''}${k.bore&&k.bore.t?`<div class="st2"><b>보링</b> ${k.bore.f}/${k.bore.t}줄 ${bar(k.bore.f,k.bore.t)}</div>`:''}<div class="st2"><b>작업</b> ${k.work.f}/${k.work.t}줄 ${bar(k.work.f,k.work.t)}</div>
    <div class="st2"><b>포장</b> ${k.pack.f}/${k.pack.t}박스 ${bar(k.pack.f,k.pack.t)}</div>
    <div class="st2"><b>동별</b> ${k.dong.f}/${k.dong.t}칸 ${bar(k.dong.f,k.dong.t)}</div>
    <div class="st2" style="text-align:right"><span class="pct">전체 진행 ${t?Math.round(a/t*100):0}%</span></div></button>`;}).join(''):'<div class="hint">등록된 현장이 없습니다.</div>';
@@ -437,12 +443,12 @@ async function applySite(r,po,keepMode){   // [0.13] 받은 현장 내용으로 
   KIND=(lastSites.find(s=>s.po===po)||{}).kind||'';
   if(!KIND){try{const s=await get('action=sites');if(s.ok){lastSites=s.sites||[];KIND=(lastSites.find(x=>x.po===po)||{}).kind||'';}}catch(e){}}
   SITE=r;OVR=new Set(r.ovr||[]);$('admb').style.display=ADMIN?'inline-block':'none';indexAll();$('ht').textContent=r.site;$('s').textContent='PO '+poTxt(r.po);
-  if(!keepMode){mode=hasCut()?'cut':(mode==='cut'||mode==='edge'?'work':mode);cLeft=false;   // 재단이 있는 현장은 첫 공정(재단)부터
+  if(!keepMode){const fs=STG.find(x=>CUTS().some((c,k)=>c[x[0]]!==null));mode=fs?fs[2]:(['cut','edge','bore'].includes(mode)?'work':mode);cLeft=false;   // 재단이 있는 현장은 첫 공정(재단)부터
    if(!SITE.work.length&&SITE.pack.length)mode='pack';}
   setMode(mode,true);if(STALE)$('prog').textContent='최신 숫자로 바꾸는 중…';
 }
 function indexAll(){
- wD=SITE.work.map(x=>x.d);cD=CUTS().map(x=>x.c);eD=CUTS().map(x=>x.e);cIdx={};CUTS().forEach((x,k)=>cIdx[x.no]=k);pD=SITE.pack.map(x=>x.d);dD=SITE.dong.map(T=>T.rows.map(x=>x.d.slice()));
+ wD=SITE.work.map(x=>x.d);cD=CUTS().map(x=>x.c);eD=CUTS().map(x=>x.e);bD=CUTS().map(x=>x.b===undefined?null:x.b);cIdx={};CUTS().forEach((x,k)=>cIdx[x.no]=k);pD=SITE.pack.map(x=>x.d);dD=SITE.dong.map(T=>T.rows.map(x=>x.d.slice()));
  wIdx={};SITE.work.forEach((w,i)=>wIdx[w.id]=i);pIdx={};SITE.pack.forEach((b,i)=>pIdx[b.box]=i);
  boxDong={};SITE.dong.forEach((T,ti)=>T.rows.forEach((r,ri)=>{(boxDong[bs0(r.box)]=boxDong[bs0(r.box)]||[]).push([ti,ri]);}));
 }
@@ -451,7 +457,7 @@ async function poll(){
  try{const r=await get('action=state&po='+encodeURIComponent(PO));if(!r.ok){netOk(false);return;}netOk(true);
   let ch=false;
   r.work.forEach((v,i)=>{if(wD[i]!==v){wD[i]=v;ch=true;}});
-  (r.cuts||[]).forEach((v,k)=>{if(cD[k]!==v.c){cD[k]=v.c;ch=true;}if(eD[k]!==v.e){eD[k]=v.e;ch=true;}});
+  (r.cuts||[]).forEach((v,k)=>{if(cD[k]!==v.c){cD[k]=v.c;ch=true;}if(eD[k]!==v.e){eD[k]=v.e;ch=true;}const b=v.b===undefined?null:v.b;if(bD[k]!==b){bD[k]=b;ch=true;}});
   r.pack.forEach((v,i)=>{if(pD[i]!==v){pD[i]=v;ch=true;}});
   {const a=(r.ovr||[]).slice().sort().join('|'),b0=[...OVR].sort().join('|');if(a!==b0){OVR=new Set(r.ovr||[]);ch=true;}}
   r.dong.forEach((T,ti)=>T.rows.forEach((x,ri)=>x.d.forEach((v,ci)=>{if(dD[ti][ri][ci]!==v){dD[ti][ri][ci]=v;ch=true;}})));
@@ -502,15 +508,14 @@ function zoom(d){const cur=parseFloat(document.documentElement.style.zoom)||zoom
 function refresh(full){
  if(!SITE)return;
  renderModes();renderTools();$('bothbtn').style.display=mode==='dong'?'inline-block':'none';
- if(mode==='cut'||mode==='edge')renderCut();else if(mode==='work')renderWork();else if(mode==='pack')renderPack();else{if(full||!$('dongroot'))buildDong();else paintDongAll();}
+ if(mode==='cut'||mode==='edge'||mode==='bore')renderCut();else if(mode==='work')renderWork();else if(mode==='pack')renderPack();else{if(full||!$('dongroot'))buildDong();else paintDongAll();}
  renderProg();updateBar();
 }
 function renderModes(){
  const W=SITE.work,P=SITE.pack,m={};
  const C=CUTS(),ks=C.map((c,k)=>k);
- if(C.length)m['재단']={on:mode==='cut',go:"setMode('cut')",done:ks.every(cDone),av:ks.filter(k=>!cDone(k)).length};
- const ek=ks.filter(k=>eD[k]!==null);
- if(ek.length)m['엣지']={on:mode==='edge',go:"setMode('edge')",done:ek.every(eDone),av:ek.filter(k=>!eDone(k)&&cD[k]>eD[k]).length};
+ STG.forEach(([s,nm,md])=>{const kk=ks.filter(k=>stv(k,s)!==null);if(!kk.length)return;const A=ARR[s]();   // [0.18] 재단·엣지·보링 칸 (그 현장에 있는 것만)
+  m[nm]={on:mode===md,go:`setMode('${md}')`,done:kk.every(k=>A[k]>=C[k].q),av:kk.filter(k=>{if(A[k]>=C[k].q)return false;const p=prevSt(k,s);return !p||p.d>A[k];}).length};});
  if(W.length)m['가공']={on:mode==='work',go:"setMode('work')",done:W.every((w,i)=>wDone(i)),av:W.filter((w,i)=>!wDone(i)&&!wLock(i)).length};
  if(P.length)m['포장']={on:mode==='pack',go:"setMode('pack')",done:P.every((b,i)=>pstat(i)==='done'),av:P.filter((b,i)=>pstat(i)==='ready').length,unit:'박스'};
  let names=SLOTS;
@@ -522,7 +527,7 @@ function renderModes(){
 }
 function renderProg(){
  let t='';
- if(mode==='cut'||mode==='edge'){const E=mode==='edge',A=E?eD:cD;let f=0,p=0,n=0,dd=0,tt=0;CUTS().forEach((c,k)=>{if(A[k]===null)return;n++;dd+=Math.min(A[k],c.q);tt+=c.q;if(A[k]>=c.q)f++;else if(A[k]>0)p++;});t=`${E?'엣지':'재단'} 완료 ${f}/${n} No. · 일부 ${p} · ${dd.toLocaleString()} / ${tt.toLocaleString()}장`;}
+ if(mode==='cut'||mode==='edge'||mode==='bore'){const st=STG.find(x=>x[2]===mode),A=ARR[st[0]]();let f=0,p=0,n=0,dd=0,tt=0;CUTS().forEach((c,k)=>{if(A[k]===null)return;n++;dd+=Math.min(A[k],c.q);tt+=c.q;if(A[k]>=c.q)f++;else if(A[k]>0)p++;});t=`${st[1]} 완료 ${f}/${n} No. · 일부 ${p} · ${dd.toLocaleString()} / ${tt.toLocaleString()}장`;}
  else if(mode==='work'){let f=0,p=0;SITE.work.forEach((w,i)=>{if(wDone(i))f++;else if(wD[i]>0)p++;});t=`작업 완료 ${f}/${SITE.work.length}줄 · 일부 ${p}`;}
  else if(mode==='pack'){let c={};SITE.pack.forEach((b,i)=>{const s=pstat(i);c[s]=(c[s]||0)+1;});t=`포장완료 ${c.done||0} · 일부 ${c.part||0} · 가능 ${c.ready||0} · 대기 ${c.wait||0}`;}
  else{let n=0,f=0,p=0;SITE.dong.forEach((T,ti)=>inG(T)&&T.rows.forEach((r,ri)=>r.q.forEach((q,ci)=>{if(q>0){n++;if(dD[ti][ri][ci]>=q)f++;else if(dD[ti][ri][ci]>0)p++;}})));t=`동별 완료 ${f}/${n}칸 · 일부 ${p}`;}
@@ -530,7 +535,7 @@ function renderProg(){
 }
 function renderTools(){
  const T=$('tools');
- if(mode==='cut'||mode==='edge'){const E=mode==='edge',left=CUTS().filter((c,k)=>E?(eD[k]!==null&&!eDone(k)):!cDone(k)).length;T.innerHTML=`<button class="on">전체 <small>${left}</small></button><button class="tg ${cLeft?'on':''}" onclick="cLeft=!cLeft;refresh()">남은 것만</button>${E?'':'<button class="tagb" onclick="cutSample()">태그 시험 인쇄</button>'}`;return;}
+ if(mode==='cut'||mode==='edge'||mode==='bore'){const E=mode!=='cut',A=ARR[STG.find(x=>x[2]===mode)[0]](),left=CUTS().filter((c,k)=>A[k]!==null&&A[k]<c.q).length;T.innerHTML=`<button class="on">전체 <small>${left}</small></button><button class="tg ${cLeft?'on':''}" onclick="cLeft=!cLeft;refresh()">남은 것만</button>${E?'':'<button class="tagb" onclick="cutSample()">태그 시험 인쇄</button>'}`;return;}
  if(mode==='work'){
   const uc=[...new Set(SITE.work.map(w=>w.cat))],cats=uc.length>1?['전체',...uc]:['전체'];   // 구분이 하나뿐이면(유리도어·픽스판넬 등) [전체]만
   T.innerHTML=cats.map(c=>{const left=SITE.work.filter((w,i)=>(c==='전체'||w.cat===c)&&!wDone(SITE.work.indexOf(w))).length;return `<button class="${wCat===c?'on':''}" onclick="wCat='${c}';refresh()">${c} <small>${left}</small></button>`;}).join('')+
@@ -564,14 +569,14 @@ function renderWork(){
     ${same?`<div class="sp"><i class="k2">재단=마감</i><b>${esc(w.vcut)}</b></div>`:`<div class="sp"><i class="k1">재단 (가공 전)</i><b>${esc(w.edge)}</b></div><div class="sp"><i class="k2">마감 (가공 후)</i><b>${esc(w.vcut)}</b></div>`}
     ${w.note?`<div class="pcs">${esc(w.note)}</div>`:''}</div>
    <div class="wq"><div class="wbig">${big}</div><div class="wsub">${sub}</div>${d>q?`<div class="ex">여분 +${d-q}</div>`:''}</div></div>`;}
-  return `<div class="wr ${done?'done':part?'part':''} ${sel.has('w:'+w.id)?'sel':''}" onclick="clickWork(${i})">
-   ${w.no?`<div class="wn"><small>No.</small>${esc(String(w.no).replace(/^No\.\s*/i,''))}</div>`:''}<div class="wm"><div class="wedge">${esc(w.edge||w.model)}</div><div class="wname">${esc(w.name)}</div>${w.vcut?`<span class="wproc">V컷 ${esc(w.vcut)}</span>`:''}</div>
+  return `<div class="wr ${done?'done':part?'part':''}${lk?' lock':''} ${sel.has('w:'+w.id)?'sel':''}" onclick="clickWork(${i})">
+   ${w.no?`<div class="wn"><small>No.</small>${esc(String(w.no).replace(/^No\.\s*/i,''))}</div>`:''}${cp}<div class="wm"><div class="wedge">${esc(w.edge||w.model)}</div><div class="wname">${esc(w.name)}</div>${w.vcut?`<span class="wproc">V컷 ${esc(w.vcut)}</span>`:''}</div>
    <div class="wq"><div class="wbig">${big}</div><div class="wsub">${sub}</div>${d>q?`<div class="ex">여분 +${d-q}</div>`:''}</div></div>`;}).join(''):'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';
  $('wrap').scrollTop=keep;
 }
 function cutPrev(i){const k=ckOf(i);if(k===null)return '';const c=CUTS()[k],p=prevOf(k);   // [0.15] 앞 공정(엣지 또는 재단) 현재 수량
  return p.d>=c.q?`<div class="bpv ok"><span class="pl">${p.n}</span><b>${p.d.toLocaleString()}</b><small>완료 ✔</small></div>`:p.d>0?`<div class="bpv mid"><span class="pl">${p.n}</span><b>${p.d.toLocaleString()}</b><small>/ ${c.q.toLocaleString()}</small></div>`:`<div class="bpv no"><span class="pl">${p.n}</span><b>0</b><small>/ ${c.q.toLocaleString()} · 입력 불가</small></div>`;}
-const cutMsg=i=>{const k=ckOf(i),p=prevOf(k),cap=wCap(i);return p.d<=0?`${p.n} 수량이 아직 0장이라 입력할 수 없습니다`:`${p.n}된 수량은 ${p.d}장${wsum(k)-wD[i]>0?` (같은 No. 다른 카드 ${wsum(k)-wD[i]}장)`:''}이라 이 카드는 ${Math.max(0,cap)}장까지만 입력됩니다`;};
+const cutMsg=i=>{const k=ckOf(i),p=prevOf(k),cap=wCap(i);return p.d<=0?`${p.n} 수량이 아직 0장이라 입력할 수 없습니다`:`${p.n} 수량이 ${p.d}장${wsum(k)-wD[i]>0?`(같은 No. 다른 카드 ${wsum(k)-wD[i]}장)`:''}이라 이 카드는 ${Math.max(0,cap)}장까지만 입력됩니다`;};
 function clickWork(i){const w=SITE.work[i];
  if(cutOf(i)&&prevOf(ckOf(i)).d<=0&&wD[i]===0){toast('🔒 '+cutMsg(i));return;}
  if(selMode){if(wDone(i))return;if(wLock(i)){toast(cutMsg(i));return;}const k='w:'+w.id;sel.has(k)?sel.delete(k):sel.add(k);bmsg='';renderWork();updateBar();return;}
@@ -598,30 +603,32 @@ function edgeSvg(w,h,ew,eh,W,H,fs,id,mono){   // mono: 태그 인쇄용 (검정 
  if(vE>=1)s+=tri(x-3,y+sh/2,'r');if(vE>=2)s+=tri(x+lw+3,y+sh/2,'l');
  return s+'</svg>';}
 function renderCut(){
- const E=mode==='edge',C=CUTS(),keep=$('wrap').scrollTop,L=[];
- C.forEach((c,k)=>{if(E&&eD[k]===null)return;const d=E?eD[k]:cD[k];if(cLeft&&d>=c.q)return;L.push(k);});
- const rows=L.map(k=>{const c=C[k],ci=c.info||{},d=E?eD[k]:cD[k],q=c.q,done=d>=q,part=!done&&d>0;
+ const st=STG.find(x=>x[2]===mode),S=st[0],E=S!=='c',B=S==='b',A=ARR[S](),C=CUTS(),keep=$('wrap').scrollTop,L=[];
+ C.forEach((c,k)=>{if(A[k]===null)return;const d=A[k];if(cLeft&&d>=c.q)return;L.push(k);});
+ const rows=L.map(k=>{const c=C[k],ci=c.info||{},d=A[k],q=c.q,done=d>=q,part=!done&&d>0;
   const qcell=`<div class="cq"><b>${done?'✔ '+q.toLocaleString():d.toLocaleString()+' / '+q.toLocaleString()}</b><small>${done?(d>q?'여분 +'+(d-q):'완료'):part?'남은 '+(q-d).toLocaleString()+'장':'장'}</small></div>`;
-  const badges=`<span class="bd cb">${cutBase(ci)}</span>${edgeTxt(ci)?`<span class="bd eg">${esc(edgeTxt(ci))}</span>`:''}${ci.emat?`<span class="bd eg">${esc(ci.emat)}</span>`:''}${hdTxt(ci)?`<span class="bd hd">${esc(hdTxt(ci))}</span>`:''}${ci.fin&&ci.fin.length?`<span>마감 ${esc(ci.fin.join(' · '))}</span>`:''}`;
+  const badges=`${S==='c'&&stv(k,'b')!==null?'<span class="bd bo">보링 O</span>':''}${ci.name&&B?`<span class="bd">${esc(ci.name)}</span>`:''}<span class="bd cb">${cutBase(ci)}</span>${edgeTxt(ci)?`<span class="bd eg">${esc(edgeTxt(ci))}</span>`:''}${ci.emat?`<span class="bd eg">${esc(ci.emat)}</span>`:''}${hdTxt(ci)?`<span class="bd hd">${esc(hdTxt(ci))}</span>`:''}${ci.fin&&ci.fin.length?`<span>마감 ${esc(ci.fin.join(' · '))}</span>`:''}`;
   if(!E)return `<div class="cr ct ${done?'done':part?'part':''} ${sel.has('c:'+c.no)?'sel':''}" onclick="clickCut(${k})">
    <div class="cno">${esc(c.no)}</div><div class="cmid"><div class="csz">${ci.w?cutSize(ci):'규격 없음'}<span class="bmat">${esc(ci.mat||'')}</span></div><div class="bmeta">${badges}</div></div>${qcell}</div>`;
-  const pc=cD[k],lock=pc<=0&&d===0;
-  const pv=pc>=q?`<div class="cpv ok"><span class="pl">재단</span><b>${pc.toLocaleString()}</b><small>완료 ✔</small></div>`:pc>0?`<div class="cpv mid"><span class="pl">재단</span><b>${pc.toLocaleString()}</b><small>/ ${q.toLocaleString()}</small></div>`:`<div class="cpv no"><span class="pl">재단</span><b>0</b><small>/ ${q.toLocaleString()} · 입력 불가</small></div>`;
-  return `<div class="cr ce ${done?'done':part?'part':''}${lock?' lock':''} ${sel.has('e:'+c.no)?'sel':''}" onclick="clickEdge(${k})">
-   <div class="cno">${esc(c.no)}</div>${pv}<div class="cdw">${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,250,116,17,'eg'+k)}</div>
+  const pp=prevSt(k,S),pc=pp?pp.d:Infinity,pn=pp?pp.n:'',lock=pp&&pc<=0&&d===0;
+  const pv=!pp?`<div class="cpv ok"><span class="pl">앞 공정</span><b>없음</b><small>바로 시작</small></div>`:pc>=q?`<div class="cpv ok"><span class="pl">${pn}</span><b>${pc.toLocaleString()}</b><small>완료 ✔</small></div>`:pc>0?`<div class="cpv mid"><span class="pl">${pn}</span><b>${pc.toLocaleString()}</b><small>/ ${q.toLocaleString()}</small></div>`:`<div class="cpv no"><span class="pl">${pn}</span><b>0</b><small>/ ${q.toLocaleString()} · 입력 불가</small></div>`;
+  return `<div class="cr ${B?'cbo':'ce'} ${done?'done':part?'part':''}${lock?' lock':''} ${sel.has(S+':'+c.no)?'sel':''}" onclick="clickEdge(${k},'${S}')">
+   <div class="cno">${esc(c.no)}</div>${pv}${B?'':`<div class="cdw">${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,250,116,17,'eg'+k)}</div>`}
    <div class="cmid"><div class="csz">${ci.w?cutSize(ci):'규격 없음'}<span class="bmat">${esc(ci.mat||'')}</span></div><div class="bmeta">${badges}</div></div>${qcell}</div>`;}).join('');
- const hdr=E?'<div class="cr ce chd"><div>No.</div><div>재단 (앞 공정)</div><div>엣지 위치</div><div>재단규격 · 엣지</div><div>엣지 입력</div></div>':'';
+ const hdr=B?'<div class="cr cbo chd"><div>No.</div><div>앞 공정</div><div>품목 · 규격</div><div>보링 입력</div></div>':E?'<div class="cr ce chd"><div>No.</div><div>재단 (앞 공정)</div><div>엣지 위치</div><div>재단규격 · 엣지</div><div>엣지 입력</div></div>':'';
  $('wrap').innerHTML='<div class="list">'+(L.length?hdr+rows:'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';
  $('wrap').scrollTop=keep;
 }
 function clickCut(k){const c=CUTS()[k];
  if(selMode){if(cDone(k))return;const s='c:'+c.no;sel.has(s)?sel.delete(s):sel.add(s);bmsg='';renderCut();updateBar();return;}
  openModal({k:'c',i:k});}
-const edgeMsg=k=>cD[k]<=0?'재단 수량이 아직 0장이라 엣지를 입력할 수 없습니다':`재단된 수량은 ${cD[k]}장이라 엣지는 ${cD[k]}장까지만 입력됩니다`;
-function clickEdge(k){const c=CUTS()[k];
- if(cD[k]<=0&&eD[k]===0){toast('🔒 '+edgeMsg(k));return;}
- if(selMode){if(eDone(k))return;if(cD[k]<=eD[k]){toast(edgeMsg(k));return;}const s='e:'+c.no;sel.has(s)?sel.delete(s):sel.add(s);bmsg='';renderCut();updateBar();return;}
- openModal({k:'e',i:k});}
+const stName=s=>STG.find(x=>x[0]===s)[1];
+const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b);};   // 받침에 맞는 조사
+const edgeMsg=(k,s)=>{s=s||'e';const p=prevSt(k,s);return !p?'':p.d<=0?`${p.n} 수량이 아직 0장이라 ${jo(stName(s),'을','를')} 입력할 수 없습니다`:`${p.n} 수량이 ${p.d}장이라 ${jo(stName(s),'은','는')} ${p.d}장까지만 입력됩니다`;};
+function clickEdge(k,s){s=s||'e';const c=CUTS()[k],A=ARR[s](),p=prevSt(k,s);   // 엣지·보링 줄 (s = 'e' | 'b')
+ if(p&&p.d<=0&&A[k]===0){toast('🔒 '+edgeMsg(k,s));return;}
+ if(selMode){if(A[k]>=c.q)return;if(p&&p.d<=A[k]){toast(edgeMsg(k,s));return;}const t=s+':'+c.no;sel.has(t)?sel.delete(t):sel.add(t);bmsg='';renderCut();updateBar();return;}
+ openModal({k:s,i:k});}
 const clsOf=()=>String(PO||'').slice(0,2)==='26'?'주방가구':'일반가구';
 function cutTag(k,n,test){const c=CUTS()[k],ci=c.info||{},hd=KIND==='손잡이도어'?'':hdTxt(ci);   // 손잡이도어는 대·소를 가공에서 나누므로 태그에 안 적음
  const eg=c.e!==null&&ci.ew!==undefined&&(Number(ci.ew)+Number(ci.eh))>0;   // [0.16] 엣지 공정이 있는 줄 → 칸 간격을 줄이고 아래에 엣지 그림
@@ -730,10 +737,13 @@ function clickDong(ti,ri,ci){
 
 // ---------- 모달 (작업/포장/동별 공통) ----------
 function ctxOf(c){
- if(c.k==='c'){const C=CUTS()[c.i],ci=C.info||{},nx=eD[c.i]!==null?{n:'엣지',d:eD[c.i]}:{n:'가공(경첩+NC)',d:wsum(c.i)};return {title:`재단 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${cutBase(ci)} · ${esc(ci.mat||'')}${hdTxt(ci)?' · '+esc(hdTxt(ci)):''}${ci.fin&&ci.fin.length?'<br>마감 '+esc(ci.fin.join(' · ')):''}${nx.d>0?`<br>${nx.n} ${nx.d}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,q:C.q,d:cD[c.i],unit:'장',what:'재단한',body:{type:'재단',box:C.no,ci:0},extra:'<div class="tagnote">입력하면 \'태그를 인쇄할까요?\' 를 물어봅니다 (O = 이번 수량으로 A5 태그 1장)</div>',blocked:false,tail:eD[c.i]!==null?'재단한 만큼 엣지 탭에서 입력할 수 있게 됩니다.':'재단한 만큼 가공 탭에서 입력할 수 있게 됩니다.'};}
- if(c.k==='e'){const C=CUTS()[c.i],ci=C.info||{},ws=wsum(c.i);return {cap:cD[c.i],capName:'재단',title:`엣지 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${esc(edgeTxt(ci))}${ci.emat?' · '+esc(ci.emat):''}${ws>0?`<br>가공(경첩+NC) ${ws}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,
+ if(c.k==='c'){const C=CUTS()[c.i],ci=C.info||{},nx=eD[c.i]!==null?{n:'엣지',d:eD[c.i]}:bD[c.i]!==null?{n:'보링',d:bD[c.i]}:{n:'가공',d:wsum(c.i)};return {title:`재단 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${cutBase(ci)} · ${esc(ci.mat||'')}${hdTxt(ci)?' · '+esc(hdTxt(ci)):''}${ci.fin&&ci.fin.length?'<br>마감 '+esc(ci.fin.join(' · ')):''}${nx.d>0?`<br>${nx.n} ${nx.d}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,q:C.q,d:cD[c.i],unit:'장',what:'재단한',body:{type:'재단',box:C.no,ci:0},extra:'<div class="tagnote">입력하면 \'태그를 인쇄할까요?\' 를 물어봅니다 (O = 이번 수량으로 A5 태그 1장)</div>',blocked:false,tail:`재단한 만큼 ${eD[c.i]!==null?'엣지':bD[c.i]!==null?'보링':'가공'} 탭에서 입력할 수 있게 됩니다.`};}
+ if(c.k==='b'){const C=CUTS()[c.i],ci=C.info||{},p=prevSt(c.i,'b'),ws=wsum(c.i);return {cap:p?p.d:null,capName:p?p.n:'',title:`보링 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${esc(ci.name||'')}${ci.mat?' · '+esc(ci.mat):''}<br>보링은 도면을 확인하고 작업해 주세요${ws>0?`<br>가공 ${ws}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,
+   pre:p?`<div class="mst"><div class="cu">${p.n}<b>${p.d.toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>보링 완료<b>${bD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>지금 입력 가능<b>${Math.max(0,p.d-bD[c.i]).toLocaleString()}</b>장까지</div></div>`:'',
+   q:C.q,d:bD[c.i],unit:'장',what:'보링한',body:{type:'보링',box:C.no,ci:0},extra:'',blocked:false,tail:'보링한 만큼 가공 탭에서 입력할 수 있게 됩니다.'};}
+ if(c.k==='e'){const C=CUTS()[c.i],ci=C.info||{},ws=bD[c.i]!==null?bD[c.i]:wsum(c.i);return {cap:cD[c.i],capName:'재단',title:`엣지 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${esc(edgeTxt(ci))}${ci.emat?' · '+esc(ci.emat):''}${ws>0?`<br>${bD[c.i]!==null?'보링':'가공'} ${ws}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,
    pre:`<div class="mdw">${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,560,190,24,'mdw')}</div><div class="mst"><div class="cu">재단<b>${cD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>엣지 완료<b>${eD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>지금 입력 가능<b>${Math.max(0,cD[c.i]-eD[c.i]).toLocaleString()}</b>장까지</div></div>`,
-   q:C.q,d:eD[c.i],unit:'장',what:'엣지 붙인',body:{type:'엣지',box:C.no,ci:0},extra:'',blocked:false,tail:'엣지한 만큼 가공 탭에서 입력할 수 있게 됩니다.'};}
+   q:C.q,d:eD[c.i],unit:'장',what:'엣지 붙인',body:{type:'엣지',box:C.no,ci:0},extra:'',blocked:false,tail:`엣지한 만큼 ${bD[c.i]!==null?'보링':'가공'} 탭에서 입력할 수 있게 됩니다.`};}
  if(c.k==='w'&&isNo(c.w=SITE.work[c.i])){const w=c.w;return {cap:wCap(c.i),capName:cutOf(c.i)?prevOf(ckOf(c.i)).n:'',title:`작업 · 규격 ${esc(w.model)} · ${esc(w.name)}`,head:esc(w.model+' '+w.name),sub:`재단(가공 전) <b>${esc(w.edge)}</b><br>마감(가공 후) <b>${esc(w.vcut)}</b><br>${esc(w.proc)}${w.note?'<br>'+esc(w.note):''}`,q:w.q,d:wD[c.i],unit:'장',what:'가공한',body:{type:'작업',box:w.id,ci:0},extra:'',blocked:false,tail:'여기서 입력한 수량은 포장 화면의 해당 박스에 "가공 ○/○"로 자동 표시됩니다.'};}
  if(c.k==='w'){const w=SITE.work[c.i];return {title:'작업'+(w.no?' · '+esc(w.no):''),head:esc(w.edge||w.model),sub:`${esc(w.name)}${w.vcut?'<br>V컷 '+esc(w.vcut):''}`,q:w.q,d:wD[c.i],unit:'개',what:'만든',body:{type:'작업',box:w.id,ci:0},
    extra:'',blocked:false,tail:w.codes?'작업이 모두 끝나면 이 부재가 들어가는 포장 박스가 "포장 가능"으로 바뀝니다.':'이 품목은 포장리스트와 연결되지 않습니다 (작업 체크만).'};}
@@ -768,14 +778,14 @@ async function setOvr(box,on){
 }
 function openModal(c){cur=c;$('mb').innerHTML='';renderModal();$('modal').style.display='flex';}
 function renderModal(){
- if(!cur)return;const x=ctxOf(cur),q=x.q,d=x.d,left0=Math.max(0,q-d),isW=cur.k==='w'||cur.k==='c'||cur.k==='e';
+ if(!cur)return;const x=ctxOf(cur),q=x.q,d=x.d,left0=Math.max(0,q-d),isW=cur.k==='w'||cur.k==='c'||cur.k==='e'||cur.k==='b';
  const cap=x.cap==null?null:x.cap,lim=cap==null?null:Math.max(0,cap-d),left=lim==null?left0:Math.min(left0,lim);
  const cn=x.capName||'재단';
- if(cap!=null&&cap<q)x.extra=`<div class="tagnote" style="background:#fff4e6;border-color:#f0a35e;color:#a24400">${cap<=0?`🔒 ${cn} 수량이 아직 0장이라 입력할 수 없습니다`:`${cn}된 수량 기준 — 지금 ${lim}장까지만 입력할 수 있습니다`}</div>`+(x.extra||'');
+ if(cap!=null&&cap<q)x.extra=`<div class="tagnote" style="background:#fff4e6;border-color:#f0a35e;color:#a24400">${cap<=0?`🔒 ${cn} 수량이 아직 0장이라 입력할 수 없습니다`:`${cn} 수량 기준 — 지금 ${lim}장까지만 입력할 수 있습니다`}</div>`+(x.extra||'');
  const keep=$('n')?$('n').value:'',keepM=$('m')?$('m').textContent:'',keepP=$('pin')?$('pin').value:'';
  $('mb').innerHTML=`<h2>${x.title}</h2><div class="info" style="font-size:30px;font-weight:900;color:var(--navy)">${x.head}</div>${x.sub?`<div class="info">${x.sub}</div>`:''}${x.pre||''}${x.extra}
  <div class="big">전체 <b>${q}</b>${x.unit} · 지금까지 <b>${d}</b> · ${d>q?`<b style="color:#1d6b2f">여분 +${d-q}</b>`:`<b style="color:#c0392b">남은 ${left}</b>`}</div>${isW?`<div class="lbl" style="color:#1d6b2f">여분으로 더 만들었으면 [추가]나 [수량 직접 수정]에 그대로 적으세요 </div>`:''}
- <button class="btn ok" ${left===0||busy||x.blocked||x.noAll?'disabled':''} onclick="act('add',${left})">${cap!=null&&cap<q?`${cn}된 만큼 완료 (${left}${x.unit})`:`전부 완료 (남은 ${left}${x.unit})`}</button>
+ <button class="btn ok" ${left===0||busy||x.blocked||x.noAll?'disabled':''} onclick="act('add',${left})">${cap!=null&&cap<q?`${cn} 수량만큼 완료 (${left}${x.unit})`:`전부 완료 (남은 ${left}${x.unit})`}</button>
  <div class="lbl">일부만 했을 때 — 이번에 ${x.what} 개수</div>
  <div class="row"><input id="n" type="number" inputmode="numeric" min="1" placeholder="개수" value="${esc(keep)}"><button class="btn sec" ${busy||x.blocked?'disabled':''} onclick="act('add',parseInt($('n').value))">추가</button></div>
  <div class="msg" id="m">${esc(keepM)}</div>${x.tail?`<div class="lbl">${x.tail}</div>`:''}
@@ -787,11 +797,11 @@ function renderModal(){
 }
 function closeM(){$('modal').style.display='none';cur=null;$('mb').innerHTML='';}
 function msg(t){const m=$('m');if(m)m.textContent=t;}
-function setRaw(c,v){if(c.k==='c')cD[c.i]=v;else if(c.k==='e')eD[c.i]=v;else if(c.k==='w')wD[c.i]=v;else if(c.k==='p')pD[c.i]=v;else dD[c.ti][c.ri][c.ci]=v;}
+function setRaw(c,v){if(c.k==='c')cD[c.i]=v;else if(c.k==='e')eD[c.i]=v;else if(c.k==='b')bD[c.i]=v;else if(c.k==='w')wD[c.i]=v;else if(c.k==='p')pD[c.i]=v;else dD[c.ti][c.ri][c.ci]=v;}
 async function act(kind,v){
  if(!cur||busy)return;const x=ctxOf(cur),q=x.q;
  if(kind==='add'&&!(v>0)){msg('개수를 입력해 주세요');return;}
- if(kind==='set'&&!(v>=0&&(cur.k==='w'||cur.k==='c'||cur.k==='e'||v<=q))){msg(cur.k==='w'||cur.k==='c'||cur.k==='e'?'0 이상으로 입력해 주세요':`0~${q} 사이로 입력해 주세요`);return;}
+ if(kind==='set'&&!(v>=0&&(cur.k==='w'||cur.k==='c'||cur.k==='e'||cur.k==='b'||v<=q))){msg(cur.k==='w'||cur.k==='c'||cur.k==='e'||cur.k==='b'?'0 이상으로 입력해 주세요':`0~${q} 사이로 입력해 주세요`);return;}
  busy=true;renderModal();
  const body=Object.assign({action:kind,po:PO},x.body);if(kind==='add')body.n=v;if(kind==='set')body.value=v;if(both&&x.both&&kind==='add')body.both=true;
  try{const res=await post(body);busy=false;
@@ -804,30 +814,32 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!PVON)closeM()
 // ---------- 여러 칸 선택 ----------
 function pruneSel(){[...sel].forEach(k=>{
  if(k[0]==='c'){const i=cIdx[k.slice(2)];if(i===undefined||cDone(i))sel.delete(k);}
- else if(k[0]==='e'){const i=cIdx[k.slice(2)];if(i===undefined||eDone(i)||cD[i]<=eD[i])sel.delete(k);}
+ else if(k[0]==='e'||k[0]==='b'){const i=cIdx[k.slice(2)],A=ARR[k[0]](),p=i===undefined?null:prevSt(i,k[0]);if(i===undefined||A[i]>=CUTS()[i].q||(p&&p.d<=A[i]))sel.delete(k);}
  else if(k[0]==='w'){const i=wIdx[k.slice(2)];if(i===undefined||wDone(i)||wLock(i))sel.delete(k);}
  else if(k[0]==='p'){const i=pIdx[k.slice(2)];if(i===undefined||pstat(i)==='done'||!packable(i))sel.delete(k);}
  else{const [ti,ri,ci]=k.slice(2).split('_').map(Number);if(dD[ti][ri][ci]>=SITE.dong[ti].rows[ri].q[ci])sel.delete(k);}});}
 function toggleSel(){selMode=!selMode;if(!selMode)clearSel(true);document.body.classList.toggle('selmode',selMode);$('selbtn').className='hb'+(selMode?' on':'');$('selbtn').textContent=selMode?'선택 모드 끄기':'여러 칸 선택';bmsg='';refresh();}
 function clearSel(silent){sel.clear();bmsg='';if(!silent)refresh();}
-function selLabel(){return mode==='work'||mode==='cut'||mode==='edge'?'줄':mode==='pack'?'박스':'칸';}
+function selLabel(){return ['work','cut','edge','bore'].includes(mode)?'줄':mode==='pack'?'박스':'칸';}
 function updateBar(){
  const b=$('bar');if(!selMode){b.style.display='none';return;}b.style.display='flex';
  const n=sel.size,u=selLabel(),verb=mode==='pack'?'포장 완료':'완료';
  b.innerHTML=(bmsg?`<div class="bm">${esc(bmsg)}</div>`:'')+
- `<button class="btn ok" ${n&&!busy?'':'disabled'} onclick="bulkDone()">${n?`선택한 ${n}${u} 전부 ${verb}`:`${verb}할 ${mode==='pack'?'박스를':mode==='work'||mode==='cut'||mode==='edge'?'줄을':'칸을'} 눌러 선택하세요`}</button>`+
+ `<button class="btn ok" ${n&&!busy?'':'disabled'} onclick="bulkDone()">${n?`선택한 ${n}${u} 전부 ${verb}`:`${verb}할 ${mode==='pack'?'박스를':['work','cut','edge','bore'].includes(mode)?'줄을':'칸을'} 눌러 선택하세요`}</button>`+
  `<button class="btn sec" ${n?'':'disabled'} onclick="clearSel()">선택 해제</button>`+
  (lastBatch?`<button class="btn warn" ${busy?'disabled':''} onclick="bulkUndo()">방금 일괄 입력 취소</button>`:'');
 }
 function itemsOfSel(){return [...sel].map(k=>{
  if(k[0]==='c')return {type:'재단',box:k.slice(2),ci:0};
  if(k[0]==='e')return {type:'엣지',box:k.slice(2),ci:0};
+ if(k[0]==='b')return {type:'보링',box:k.slice(2),ci:0};
  if(k[0]==='w')return {type:'작업',box:k.slice(2),ci:0};
  if(k[0]==='p')return {type:'포장',box:k.slice(2),ci:0};
  const [ti,ri,ci]=k.slice(2).split('_').map(Number);return {type:SITE.dong[ti].name,box:SITE.dong[ti].rows[ri].box,ci};});}
 function applyCells(cells){cells.forEach(c=>{
  if(c.type==='재단'){const i=cIdx[c.box];if(i!==undefined)cD[i]=c.d;}
  else if(c.type==='엣지'){const i=cIdx[c.box];if(i!==undefined)eD[i]=c.d;}
+ else if(c.type==='보링'){const i=cIdx[c.box];if(i!==undefined)bD[i]=c.d;}
  else if(c.type==='작업'){const i=wIdx[c.box];if(i!==undefined)wD[i]=c.d;}
  else if(c.type==='포장'){const i=pIdx[c.box];if(i!==undefined)pD[i]=c.d;}
  else{const ti=SITE.dong.findIndex(T=>T.name===c.type);if(ti<0)return;const ri=SITE.dong[ti].rows.findIndex(r=>r.box===c.box);if(ri>=0)dD[ti][ri][c.ci]=c.d;}});}
