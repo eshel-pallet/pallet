@@ -9,7 +9,7 @@
 <style>
 :root{--s:.5;--f:1;--navy:#1f3a5f;--line:#c9d1db;--yellow:#ffe94d;--orange:#ffd8a8;--green:#b9f0c4;--blue:#cfe3ff;--ink:#14213d;--mute:#7a8699}
 *{box-sizing:border-box}
-body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#eef1f5}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;height:calc(100dvh / var(--zm,1));overflow:hidden;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#eef1f5}
 body.home{display:block;overflow:auto}
 header{flex:none;z-index:30;background:var(--navy);color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 header h1{font-size:max(calc(18px*var(--s)),15px);margin:0}
@@ -157,7 +157,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 #bar .bm{color:#ffd8a8;font-size:14px;flex-basis:100%;font-weight:700}
 #toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:10px;z-index:80;font-weight:700;display:none;max-width:92vw;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 /* 홈 */
-#home{max-width:720px;margin:0 auto;padding:16px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#home{max-width:720px;margin:0 auto;padding:16px;min-height:100vh;min-height:100dvh;min-height:calc(100dvh / var(--zm,1));display:flex;flex-direction:column}
 #home h1{font-size:24px;margin:6px 0 4px;color:var(--navy)}
 #home .hint{color:var(--mute);font-size:14px;margin-bottom:14px}
 .card{display:block;width:100%;text-align:left;background:#fff;border:2px solid #c9d1db;border-radius:14px;padding:14px 16px;margin-bottom:12px;cursor:pointer;font-family:inherit}
@@ -309,7 +309,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.16',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.17',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -491,7 +491,14 @@ function setMode(m,force,g){
 }
 function toggleBoth(quiet){both=!both;document.body.classList.toggle('both',both);const b=$('bothbtn');b.className='hb both'+(both?' on':'');b.textContent=both?'포장+동별 끄기':'포장+동별';
  if(!quiet){bmsg='';refresh();if(both)toast('포장+동별 모드 ON — 이제 누르는 칸은 포장에도 같이 들어갑니다',4000);else toast('포장+동별 모드를 껐습니다 (평소 동별 입력)',3000);}}
-function zoom(d){const r=document.documentElement;const v=Math.max(.5,Math.min(2.2,(parseFloat(r.style.getPropertyValue('--s'))||.5)+d));r.style.setProperty('--s',v.toFixed(2));r.style.setProperty('--f',(.75+v*.5).toFixed(2));}
+// [0.17] 화면 배율: 기기마다 따로 저장. 기본값 = 넓은 화면(태블릿·모니터) 67%, 핸드폰 100%
+//        크롬 배율은 100%로 두고 [글씨 − / 글씨 +] 버튼으로 그 기기에 맞게 조절 (5%씩)
+const ZK='eshel_up_zoom';
+const zoomDef=()=>Math.min(screen.width,screen.height)>=700||innerWidth>=1000?0.67:1;
+function zoomSet(v,show){v=Math.max(.45,Math.min(1.6,Math.round(v*100)/100));document.documentElement.style.zoom=v;document.documentElement.style.setProperty('--zm',v);   // 화면 높이도 배율만큼 늘려 아래가 비지 않게
+ try{localStorage.setItem(ZK,v);}catch(e){}if(show)toast('화면 크기 '+Math.round(v*100)+'%',1500);}
+function zoom(d){const cur=parseFloat(document.documentElement.style.zoom)||zoomDef();zoomSet(cur+(d>0?.05:-.05),true);}
+(function(){let v=null;try{v=parseFloat(localStorage.getItem(ZK));}catch(e){}zoomSet(v>0?v:zoomDef(),false);})();
 function refresh(full){
  if(!SITE)return;
  renderModes();renderTools();$('bothbtn').style.display=mode==='dong'?'inline-block':'none';
