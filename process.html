@@ -32,9 +32,10 @@ body.both #modal .box{box-shadow:0 0 0 6px #e0a800}
 #modes button{flex:1;border:0;border-radius:8px;padding:7px 4px;background:#dfe7f2;color:var(--navy);font-weight:900;font-size:16px;line-height:1.25;cursor:pointer}
 #modes button small{display:block;font-weight:700;font-size:11px;color:#44546a}
 #modes button.on{background:var(--yellow)}
-#modes.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#modes.six{display:grid;grid-template-columns:repeat(var(--nc,6),minmax(0,1fr))}
 
 #modes button.dn{background:#d9efdc;color:#2f7d44}#modes button.dn.on{background:var(--yellow);color:var(--navy)}
+#modes button .gn{display:block;font-size:.72em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modes button .okm{color:#2f7d44;font-weight:900}
 #modes button .av{display:inline-block;background:#1c7ed6;color:#fff;border-radius:5px;padding:0 7px;font-weight:900;font-size:12px}
 #modes button.off{background:transparent;border:1px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.45);cursor:not-allowed}
@@ -207,7 +208,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 .bp.lock{background:#e9ecef;border-style:dashed;border-left:10px solid #c3c9d1}.bp.lock .bno,.bp.lock .bmid,.bp.lock .bq{opacity:.3}.bp.lock .bpv.no{background:#dde1e6}
 .bp.sel{outline:4px solid #1c7ed6;outline-offset:-4px}
 .wr .bpv{flex:none;width:calc(150px*var(--f));display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--line);padding:4px;text-align:center;font-weight:900}
-.wr .bpv b{font-size:calc(19px*var(--f));line-height:1.1}.wr .bpv small{font-size:calc(12px*var(--f));font-weight:800}
+.wr .bpv b{font-size:calc(24px*var(--f));line-height:1.1}.wr .bpv small{font-size:calc(12px*var(--f));font-weight:800}
 .wr .bpv.ok{background:#2f9e44;color:#fff}.wr .bpv.mid{background:var(--orange);color:#a24400}.wr .bpv.no{background:#eef1f5;color:#8a97a8}
 .wr.lock{background:#e9ecef;border-style:dashed}.wr.lock>*:not(.bpv){opacity:.3}.wr.lock .bpv.no{background:#dde1e6}
 .bp .bd.cb{background:#e7f0fb;color:#185fa5}.bp .bd.hd{background:#fff0e0;color:#854f0b}
@@ -247,13 +248,44 @@ html.testlook #hd{position:relative}
 html.testlook body::before{content:'업그레이드 시험판 · 현장용 아님';position:fixed;right:10px;bottom:8px;z-index:90;background:#5b2486;color:#fff;font-size:12px;font-weight:900;padding:3px 10px;border-radius:12px;opacity:.85;pointer-events:none}
 @media print{html.testlook body::before{display:none}}
 @media (max-width:700px){   /* [0.11] 핸드폰 세로: 공정 칸 3칸씩 두 줄 + 줄 모양 좁게 */
- #modes.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #modes.six{grid-template-columns:repeat(var(--nm,3),minmax(0,1fr))}
  .bp .bno{width:64px;font-size:14px}.bp .bmid{padding:6px 8px}.bp .bsz{font-size:21px}.bp .bsz .bmat{display:block;margin-left:0;font-size:15px}
  .bp .bmeta,.bp .bd{font-size:12px}.bp .bpv{width:78px}.bp .bpv b{font-size:15px}.bp .bpv small{font-size:11px}
  .bp .bq{width:84px}.bp .bq b{font-size:21px}.bp .bq small{font-size:11px}
  .wr{gap:6px}.wr .bpv{width:70px}.wr .bpv b{font-size:14px}.wr .bpv small{font-size:11px}
  .wr.nc .wn2{width:52px}.wr.nc .wn2 b{font-size:15px}.wq{width:66px}.wbig{font-size:22px}
  .wr .wname,.nc .sp b{font-size:15px}.nc .sp{flex-wrap:wrap;gap:4px}}
+
+/* [0.15] 재단·엣지 줄 (No.별) — 칸 폭을 줄마다 같게, 머리줄과 열 맞춤 */
+.cr{display:grid;align-items:stretch;border:1px solid var(--line);border-left:10px solid #7b4fc4;border-radius:10px;margin:0 0 6px;background:#fff;cursor:pointer;color:var(--navy);min-height:calc(96px*var(--f))}
+.cr.ct{grid-template-columns:calc(110px*var(--f)) minmax(0,1fr) calc(220px*var(--f))}
+.cr.ce{grid-template-columns:calc(110px*var(--f)) calc(170px*var(--f)) 262px minmax(0,1fr) calc(220px*var(--f))}
+.cr>div{display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line);min-width:0}
+.cr>div:last-child{border-right:0}
+.cr.chd{min-height:0;background:#eef1f5;border-left-color:#eef1f5;color:#5b6b82;font-size:calc(14px*var(--f));cursor:default;margin-bottom:4px}
+.cr.chd>div{align-items:center;padding:3px}
+.cr .cno{align-items:center;background:#f1f4f9;font-weight:900;font-size:calc(22px*var(--f))}
+.cr .cmid{padding:6px 14px}.cr .csz{font-size:calc(32px*var(--f));font-weight:900}.cr .csz .bmat{margin-left:14px;font-size:.62em;color:#0f6e56}
+.cr .bmeta{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:calc(14px*var(--f));color:#44546a;font-weight:700}
+.cr .bd{border-radius:6px;padding:1px 8px;font-weight:900;font-size:calc(14px*var(--f));background:#eef1f5}
+.cr .bd.cb{background:#e7f0fb;color:#185fa5}.cr .bd.hd{background:#fff0e0;color:#854f0b}.cr .bd.eg{background:#e1f5ee;color:#085041}
+.cr .cdw{align-items:center}
+.cr .cq{align-items:center;text-align:center}.cr .cq b{font-size:calc(30px*var(--f));font-weight:900}.cr .cq small{font-size:calc(14px*var(--f));color:#5b6b82;font-weight:700}
+.cr.done{border-left-color:#2f9e44}.cr.done .cq{background:var(--green);color:#1d6b2f}.cr.part .cq{background:var(--orange);color:#a24400}
+.cr.sel{outline:4px solid var(--yellow);outline-offset:-4px}
+.cpv,.bpv{align-items:center;text-align:center;font-weight:900}
+.cpv .pl,.bpv .pl{font-size:calc(14px*var(--f));font-weight:800}.cpv b{font-size:calc(30px*var(--f));line-height:1.1}.cpv small{font-size:calc(14px*var(--f));font-weight:700}
+.cpv.ok{background:#2f9e44;color:#fff}.cpv.mid{background:#fff1e0;color:#8a3d00}.cpv.no{background:#eef1f5;color:#8a97a8}
+.cr.lock{background:#f3f4f6;border-style:dashed}.cr.lock .cmid,.cr.lock .cq,.cr.lock .cdw{opacity:.4}
+.bd.eg{background:#e7f0fb;color:#185fa5}
+.mdw{border:1px solid var(--line);border-radius:10px;background:#fbfcfe;margin:8px 0;display:flex;justify-content:center}.mdw svg{max-width:100%;height:auto}
+.mst{display:flex;gap:8px;margin:6px 0}.mst>div{flex:1;background:#f1f4f9;border-radius:8px;padding:6px;text-align:center;font-size:14px;color:#5b6b82;font-weight:700}
+.mst b{display:block;font-size:26px;font-weight:900;color:var(--navy)}.mst .cu{background:#fff1e0;color:#8a3d00}.mst .cu b{color:#8a3d00}
+.pr .pb .pbm{display:flex;flex-direction:column;align-items:center;line-height:1.05}.pr .pb .pbm small{font-size:.55em;font-weight:800;margin-top:2px}
+@media (max-width:700px){.cr.ce{grid-template-columns:56px 74px minmax(0,1fr) 84px}.cr.ce>.cdw,.cr.chd>div:nth-child(3){display:none}   /* 핸드폰: 그림은 입력창에서 크게 */
+.cr.ct{grid-template-columns:64px minmax(0,1fr) 92px}
+ .cr .cno{font-size:13px}.cr .csz{font-size:19px}.cr .csz .bmat{display:block;margin-left:0;font-size:13px}.cr .cmid{padding:5px 7px}
+ .cpv b,.cr .cq b{font-size:16px}.cpv small,.cr .cq small,.cpv .pl{font-size:11px}.cr .cdw svg{width:140px;height:auto}.cr.chd{font-size:10px}.mst b{font-size:18px}}
 </style></head><body class="home">
 <div id="home"></div>
 <header id="hd" style="display:none">
@@ -275,7 +307,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.13',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.15',APP_DATE='2026.12.07';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -285,6 +317,7 @@ const tpBlk=b=>{const t=tpOf(b);return t?`<div class="tps">${t.map(x=>`${esc(x[0
 const bs0=b=>String(b==null?'':b).split('~')[0];   // 동별 두 번째 줄('#A3~2')도 포장 박스 '#A3' 로 연결
 const lab=(b,p)=>{b=String(b==null?'':b);p=String(p==null?'':p);b=p&&b.indexOf(p+' ')===0?b.slice(p.length+1):b;return b.replace(/~\d+$/,'');};   // '59A A-1' → 'A-1'
 const labP=lab;
+const pbLab=t=>{const m=String(t).match(/^(.*?)\s*(\([^)]*\))$/);return m?`<span class="pbm">${esc(m[1])}<small>${esc(m[2])}</small></span>`:esc(t);};   // [0.15] 'B-1(쫄대)' → 박스번호 크게 + (쫄대) 아래 줄 작게
 const poTxt=p=>{p=String(p);const i=p.indexOf('#');return i<0?p:p.slice(0,i)+' · '+p.slice(i+1);};   // 같은 PO 차수별 등록 '26-…-01#5차분' → 'PO 26-…-01 · 5차분'
 const tn=T=>String(T.name).split('@')[0],tg=T=>String(T.name).split('@')[1]||'';   // 동별 표 이름 '84A@아일랜드' → 표시 '84A', 묶음 '아일랜드'
 const grps=()=>[...new Set(SITE.dong.map(tg))];
@@ -302,12 +335,18 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';
 
 let SITE=null,PO=null,mode='work',timer=null,busy=false,cur=null;
 let wD=[],pD=[],dD=[],wIdx={},pIdx={},boxDong={};
-let cD=[],cLeft=false,cutAsk=null;   // [업그레이드 0.10] 유리도어·픽스판넬 재단 (작업 카드 No.와 1:1)
-const hasCut=()=>!!(SITE&&SITE.cut&&SITE.cut.some(x=>x));
-const cutOf=i=>SITE&&SITE.cut?SITE.cut[i]:null;
-const cDone=i=>cD[i]>=SITE.work[i].q;
-const wCap=i=>cutOf(i)?cD[i]:null;   // 작업(경첩+NC가공)이 입력할 수 있는 최대 = 재단한 수량 (재단 없는 현장은 null)
-const wLock=i=>cutOf(i)&&cD[i]<=wD[i];
+// [0.15] 재단·엣지는 No.별 줄(SITE.cuts). 가공 카드는 '순서'(seq)가 같은 No.에 묶임 (손잡이도어는 No.01 → 소·대 두 카드)
+let cD=[],eD=[],cIdx={},cLeft=false,cutAsk=null;
+const CUTS=()=>SITE&&SITE.cuts?SITE.cuts:[];
+const hasCut=()=>CUTS().length>0;
+const hasEdge=()=>CUTS().some(c=>c.e!==null);
+const cDone=k=>cD[k]>=CUTS()[k].q, eDone=k=>eD[k]>=CUTS()[k].q;
+const ckOf=i=>{const k=cIdx[SITE.work[i].seq];return k===undefined?null:k;};   // 가공 카드 i 가 묶인 재단 줄
+const cutOf=i=>ckOf(i)!==null;
+const prevOf=k=>eD[k]!==null&&eD[k]!==undefined?{n:'엣지',d:eD[k]}:{n:'재단',d:cD[k]};   // 가공 바로 앞 공정
+const wsum=k=>SITE.work.reduce((a,w,i)=>a+(ckOf(i)===k?wD[i]:0),0);
+const wCap=i=>{const k=ckOf(i);if(k===null)return null;return prevOf(k).d-(wsum(k)-wD[i]);};   // 이 카드에 넣을 수 있는 최대 (같은 No. 다른 카드 몫 빼고)
+const wLock=i=>cutOf(i)&&wCap(i)<=wD[i];
 let both=false,selMode=false,sel=new Set(),lastBatch=null,bmsg='';
 let wCat='전체',wLeft=false,pType='전체',pReady=false,dTypeJump=0,dGrp='';
 let KIND='';   // 현장 구분 (선출고/유리도어/픽스판넬/손잡이도어)
@@ -320,10 +359,12 @@ const KC={'선출고':'#1f6fb2','유리도어':'#0f9d8a','픽스판넬':'#d98200
 const bk=s=>String(s.cls||'').indexOf('주방')>=0?'주방뒷판':'가구뒷판';   // [0.11] 뒷판 구분 (PO 26 = 주방가구, 25 = 일반가구)
 // [0.11] 공정 칸 6개 고정 (재단·엣지·보링·가공·포장·동별) — 없는 공정은 잠금. 칸에는 '가능 N'(지금 할 수 있는 줄) / '✔ 완료'만
 const SLOTS=['재단','엣지','보링','가공','포장','동별'];
-function slotsHtml(m){   // m: {공정이름: {on, go:'클릭 js', done, av, unit}}
- return SLOTS.map(n=>{const x=m[n];if(!x)return `<button class="off" onclick="toast('이 품목에는 ${n} 공정이 없습니다',2500)">${n}<small>해당 없음</small></button>`;
+function slotsHtml(m,names){   // m: {공정이름: {on, go:'클릭 js', done, av, unit}} / names: 칸 이름 (동별 묶음이 여러 개면 동별 칸이 묶음 수만큼 늘어남)
+ names=names||SLOTS;const M=$('modes');M.style.setProperty('--nc',names.length);M.style.setProperty('--nm',names.length>6?Math.ceil(names.length/2):3);
+ return names.map(n=>{const x=m[n];if(!x)return `<button class="off" onclick="toast('이 품목에는 ${n} 공정이 없습니다',2500)">${n}<small>해당 없음</small></button>`;
   const st=x.done?'<small class="okm">✔ 완료</small>':x.av>0?`<small><span class="av">가능 ${x.av}${x.unit||''}</span></small>`:'<small>&nbsp;</small>';
-  return `<button class="${x.on?'on':''}${x.done?' dn':''}" onclick="${x.go}">${n}${st}</button>`;}).join('');
+  const lb=n.replace(/^동별\((.+)\)$/,(_,g)=>`동별<span class="gn">${esc(g)}</span>`);   // 동별 묶음 이름은 아래 줄에 작게
+  return `<button class="${x.on?'on':''}${x.done?' dn':''}" onclick="${x.go}">${lb}${st}</button>`;}).join('');
 }
 // [0.13] 현장 화면 즉시 표시: 마지막으로 받은 현장 내용을 이 기기에 저장 → 다음에 열 때 먼저 보여 주고, 서버 답이 오면 바꿔 끼움
 //        바꿔 끼우기 전(2~3초)에는 숫자가 옛날 것일 수 있어 입력은 잠깐 막음
@@ -345,9 +386,9 @@ function paintList(){
  const list=lastSites.filter(s=>homeKind==='전체'||(s.kind||'기타')===homeKind);
  const plist=PSITES.filter(s=>homeKind==='전체'||homeKind===bk(s));
  const pcards=plist.map(s=>`<button class="card bkc" style="--kc:${KC[bk(s)]}" onclick="location.hash='#p:'+encodeURIComponent('${esc(s.po)}')"><div class="bkl">${bk(s)}</div><div class="top"><div class="po">PO ${esc(s.po)}</div><span class="kd">SWC · ${esc(s.cls)}</span></div><div class="nm">${esc(s.name)}</div>${s.prog.map(g=>`<div class="pg"><span>${esc(g.proc)}</span>${bar(g.done,g.total)}<em>${g.done.toLocaleString()} / ${g.total.toLocaleString()}장</em></div>`).join('')}</button>`).join('');
- L.innerHTML=(list.length||pcards)?pcards+list.map(s=>{const k=s.stat,a=k.work.f+k.pack.f+k.dong.f+(k.cut?k.cut.f:0),t=k.work.t+k.pack.t+k.dong.t+(k.cut?k.cut.t:0),c=KC[s.kind]||'#8a97a8';
+ L.innerHTML=(list.length||pcards)?pcards+list.map(s=>{const k=s.stat,a=k.work.f+k.pack.f+k.dong.f+(k.cut?k.cut.f:0)+(k.edge?k.edge.f:0),t=k.work.t+k.pack.t+k.dong.t+(k.cut?k.cut.t:0)+(k.edge?k.edge.t:0),c=KC[s.kind]||'#8a97a8';
   return `<button class="card" style="--kc:${c}" onclick="openSite('${esc(s.po)}')"><div class="top"><div class="po">PO ${esc(poTxt(s.po))}</div>${s.kind?`<span class="kd">${esc(s.kind)}</span>`:''}</div><div class="nm">${esc(s.site)}</div>
-   ${k.cut&&k.cut.t?`<div class="st2"><b>재단</b> ${k.cut.f}/${k.cut.t}줄 ${bar(k.cut.f,k.cut.t)}</div>`:''}<div class="st2"><b>작업</b> ${k.work.f}/${k.work.t}줄 ${bar(k.work.f,k.work.t)}</div>
+   ${k.cut&&k.cut.t?`<div class="st2"><b>재단</b> ${k.cut.f}/${k.cut.t}줄 ${bar(k.cut.f,k.cut.t)}</div>`:''}${k.edge&&k.edge.t?`<div class="st2"><b>엣지</b> ${k.edge.f}/${k.edge.t}줄 ${bar(k.edge.f,k.edge.t)}</div>`:''}<div class="st2"><b>작업</b> ${k.work.f}/${k.work.t}줄 ${bar(k.work.f,k.work.t)}</div>
    <div class="st2"><b>포장</b> ${k.pack.f}/${k.pack.t}박스 ${bar(k.pack.f,k.pack.t)}</div>
    <div class="st2"><b>동별</b> ${k.dong.f}/${k.dong.t}칸 ${bar(k.dong.f,k.dong.t)}</div>
    <div class="st2" style="text-align:right"><span class="pct">전체 진행 ${t?Math.round(a/t*100):0}%</span></div></button>`;}).join(''):'<div class="hint">등록된 현장이 없습니다.</div>';
@@ -394,12 +435,12 @@ async function applySite(r,po,keepMode){   // [0.13] 받은 현장 내용으로 
   KIND=(lastSites.find(s=>s.po===po)||{}).kind||'';
   if(!KIND){try{const s=await get('action=sites');if(s.ok){lastSites=s.sites||[];KIND=(lastSites.find(x=>x.po===po)||{}).kind||'';}}catch(e){}}
   SITE=r;OVR=new Set(r.ovr||[]);$('admb').style.display=ADMIN?'inline-block':'none';indexAll();$('ht').textContent=r.site;$('s').textContent='PO '+poTxt(r.po);
-  if(!keepMode){mode=hasCut()?'cut':(mode==='cut'?'work':mode);cLeft=false;   // 재단이 있는 현장은 첫 공정(재단)부터
+  if(!keepMode){mode=hasCut()?'cut':(mode==='cut'||mode==='edge'?'work':mode);cLeft=false;   // 재단이 있는 현장은 첫 공정(재단)부터
    if(!SITE.work.length&&SITE.pack.length)mode='pack';}
   setMode(mode,true);if(STALE)$('prog').textContent='최신 숫자로 바꾸는 중…';
 }
 function indexAll(){
- wD=SITE.work.map(x=>x.d);cD=(SITE.cut||[]).map(x=>x?x.d:0);pD=SITE.pack.map(x=>x.d);dD=SITE.dong.map(T=>T.rows.map(x=>x.d.slice()));
+ wD=SITE.work.map(x=>x.d);cD=CUTS().map(x=>x.c);eD=CUTS().map(x=>x.e);cIdx={};CUTS().forEach((x,k)=>cIdx[x.no]=k);pD=SITE.pack.map(x=>x.d);dD=SITE.dong.map(T=>T.rows.map(x=>x.d.slice()));
  wIdx={};SITE.work.forEach((w,i)=>wIdx[w.id]=i);pIdx={};SITE.pack.forEach((b,i)=>pIdx[b.box]=i);
  boxDong={};SITE.dong.forEach((T,ti)=>T.rows.forEach((r,ri)=>{(boxDong[bs0(r.box)]=boxDong[bs0(r.box)]||[]).push([ti,ri]);}));
 }
@@ -408,7 +449,7 @@ async function poll(){
  try{const r=await get('action=state&po='+encodeURIComponent(PO));if(!r.ok){netOk(false);return;}netOk(true);
   let ch=false;
   r.work.forEach((v,i)=>{if(wD[i]!==v){wD[i]=v;ch=true;}});
-  (r.cut||[]).forEach((v,i)=>{if(v!==null&&cD[i]!==v){cD[i]=v;ch=true;}});
+  (r.cuts||[]).forEach((v,k)=>{if(cD[k]!==v.c){cD[k]=v.c;ch=true;}if(eD[k]!==v.e){eD[k]=v.e;ch=true;}});
   r.pack.forEach((v,i)=>{if(pD[i]!==v){pD[i]=v;ch=true;}});
   {const a=(r.ovr||[]).slice().sort().join('|'),b0=[...OVR].sort().join('|');if(a!==b0){OVR=new Set(r.ovr||[]);ch=true;}}
   r.dong.forEach((T,ti)=>T.rows.forEach((x,ri)=>x.d.forEach((v,ci)=>{if(dD[ti][ri][ci]!==v){dD[ti][ri][ci]=v;ch=true;}})));
@@ -452,22 +493,27 @@ function zoom(d){const r=document.documentElement;const v=Math.max(.5,Math.min(2
 function refresh(full){
  if(!SITE)return;
  renderModes();renderTools();$('bothbtn').style.display=mode==='dong'?'inline-block':'none';
- if(mode==='cut')renderCut();else if(mode==='work')renderWork();else if(mode==='pack')renderPack();else{if(full||!$('dongroot'))buildDong();else paintDongAll();}
+ if(mode==='cut'||mode==='edge')renderCut();else if(mode==='work')renderWork();else if(mode==='pack')renderPack();else{if(full||!$('dongroot'))buildDong();else paintDongAll();}
  renderProg();updateBar();
 }
 function renderModes(){
  const W=SITE.work,P=SITE.pack,m={};
- const ci=W.map((w,i)=>i).filter(i=>cutOf(i));
- if(ci.length)m['재단']={on:mode==='cut',go:"setMode('cut')",done:ci.every(cDone),av:ci.filter(i=>!cDone(i)).length};
- if(W.length)m['가공']={on:mode==='work',go:"setMode('work')",done:W.every((w,i)=>wDone(i)),av:W.filter((w,i)=>!wDone(i)&&!(cutOf(i)&&cD[i]<=wD[i])).length};
+ const C=CUTS(),ks=C.map((c,k)=>k);
+ if(C.length)m['재단']={on:mode==='cut',go:"setMode('cut')",done:ks.every(cDone),av:ks.filter(k=>!cDone(k)).length};
+ const ek=ks.filter(k=>eD[k]!==null);
+ if(ek.length)m['엣지']={on:mode==='edge',go:"setMode('edge')",done:ek.every(eDone),av:ek.filter(k=>!eDone(k)&&cD[k]>eD[k]).length};
+ if(W.length)m['가공']={on:mode==='work',go:"setMode('work')",done:W.every((w,i)=>wDone(i)),av:W.filter((w,i)=>!wDone(i)&&!wLock(i)).length};
  if(P.length)m['포장']={on:mode==='pack',go:"setMode('pack')",done:P.every((b,i)=>pstat(i)==='done'),av:P.filter((b,i)=>pstat(i)==='ready').length,unit:'박스'};
- if(SITE.dong.length){let t=0,f=0,a=0;SITE.dong.forEach((T,ti)=>T.rows.forEach((r,ri)=>r.q.forEach((q,ci)=>{if(q<=0)return;t++;const d=dD[ti][ri][ci];if(d>=q){f++;return;}const bx=bs0(r.box);if(!(bx in pIdx)||Eof(pIdx[bx])-Lof(pIdx[bx])>0)a++;})));
-  m['동별']={on:mode==='dong',go:"setMode('dong')",done:t>0&&f===t,av:a,unit:'칸'};}
- $('modes').className='six';$('modes').innerHTML=slotsHtml(m);
+ let names=SLOTS;
+ if(SITE.dong.length){const G=grps(),multi=G.length>1;   // [0.14] 동별 묶음이 여러 개면 칸도 동별(5차분)·동별(아일랜드)처럼 나뉨
+  G.forEach(g=>{let t=0,f=0,a=0;SITE.dong.forEach((T,ti)=>{if(tg(T)!==g)return;T.rows.forEach((r,ri)=>r.q.forEach((q,ci)=>{if(q<=0)return;t++;const d=dD[ti][ri][ci];if(d>=q){f++;return;}const bx=bs0(r.box);if(!(bx in pIdx)||Eof(pIdx[bx])-Lof(pIdx[bx])>0)a++;}));});
+   m[multi?`동별(${g})`:'동별']={on:mode==='dong'&&(!multi||dGrp===g),go:multi?`setMode('dong',false,'${esc(g)}')`:"setMode('dong')",done:t>0&&f===t,av:a,unit:'칸'};});
+  if(multi)names=SLOTS.slice(0,5).concat(G.map(g=>`동별(${g})`));}
+ $('modes').className='six';$('modes').innerHTML=slotsHtml(m,names);
 }
 function renderProg(){
  let t='';
- if(mode==='cut'){let f=0,p=0,n=0,a=0;SITE.work.forEach((w,i)=>{if(!cutOf(i))return;n++;a+=Math.min(cD[i],w.q);if(cDone(i))f++;else if(cD[i]>0)p++;});t=`재단 완료 ${f}/${n}줄 · 일부 ${p}`;}
+ if(mode==='cut'||mode==='edge'){const E=mode==='edge',A=E?eD:cD;let f=0,p=0,n=0,dd=0,tt=0;CUTS().forEach((c,k)=>{if(A[k]===null)return;n++;dd+=Math.min(A[k],c.q);tt+=c.q;if(A[k]>=c.q)f++;else if(A[k]>0)p++;});t=`${E?'엣지':'재단'} 완료 ${f}/${n} No. · 일부 ${p} · ${dd.toLocaleString()} / ${tt.toLocaleString()}장`;}
  else if(mode==='work'){let f=0,p=0;SITE.work.forEach((w,i)=>{if(wDone(i))f++;else if(wD[i]>0)p++;});t=`작업 완료 ${f}/${SITE.work.length}줄 · 일부 ${p}`;}
  else if(mode==='pack'){let c={};SITE.pack.forEach((b,i)=>{const s=pstat(i);c[s]=(c[s]||0)+1;});t=`포장완료 ${c.done||0} · 일부 ${c.part||0} · 가능 ${c.ready||0} · 대기 ${c.wait||0}`;}
  else{let n=0,f=0,p=0;SITE.dong.forEach((T,ti)=>inG(T)&&T.rows.forEach((r,ri)=>r.q.forEach((q,ci)=>{if(q>0){n++;if(dD[ti][ri][ci]>=q)f++;else if(dD[ti][ri][ci]>0)p++;}})));t=`동별 완료 ${f}/${n}칸 · 일부 ${p}`;}
@@ -475,7 +521,7 @@ function renderProg(){
 }
 function renderTools(){
  const T=$('tools');
- if(mode==='cut'){const left=SITE.work.filter((w,i)=>cutOf(i)&&!cDone(i)).length;T.innerHTML=`<button class="on">전체 <small>${left}</small></button><button class="tg ${cLeft?'on':''}" onclick="cLeft=!cLeft;refresh()">남은 것만</button><button class="tagb" onclick="cutSample()">태그 시험 인쇄</button>`;return;}
+ if(mode==='cut'||mode==='edge'){const E=mode==='edge',left=CUTS().filter((c,k)=>E?(eD[k]!==null&&!eDone(k)):!cDone(k)).length;T.innerHTML=`<button class="on">전체 <small>${left}</small></button><button class="tg ${cLeft?'on':''}" onclick="cLeft=!cLeft;refresh()">남은 것만</button>${E?'':'<button class="tagb" onclick="cutSample()">태그 시험 인쇄</button>'}`;return;}
  if(mode==='work'){
   const uc=[...new Set(SITE.work.map(w=>w.cat))],cats=uc.length>1?['전체',...uc]:['전체'];   // 구분이 하나뿐이면(유리도어·픽스판넬 등) [전체]만
   T.innerHTML=cats.map(c=>{const left=SITE.work.filter((w,i)=>(c==='전체'||w.cat===c)&&!wDone(SITE.work.indexOf(w))).length;return `<button class="${wCat===c?'on':''}" onclick="wCat='${c}';refresh()">${c} <small>${left}</small></button>`;}).join('')+
@@ -485,7 +531,7 @@ function renderTools(){
   T.innerHTML=py.map(p=>{const ids=SITE.pack.map((b,i)=>[b,i]).filter(([b])=>p==='전체'||b.pyeong===p);const all=ids.length&&ids.every(([b,i])=>pstat(i)==='done');return `<button class="${pType===p?'on':''} ${all?'ok':''}" onclick="pType='${p}';refresh()">${p}${all?' ✔':''}</button>`;}).join('')+
    `<button class="tg ${pReady?'on':''}" onclick="pReady=!pReady;refresh()">포장 가능만</button>`;
  }else{
-  const gc=grps().length>1?grps().map(g=>`<button class="grp ${dGrp===g?'on':''}" onclick="setMode('dong',false,'${esc(g)}')">동별(${esc(g)})</button>`).join('')+'<span class="gsep"></span>':'';
+  const gc='';   // [0.14] 묶음 고르기는 위쪽 공정 칸에서
   if(isMix()){T.innerHTML=gc+'<span class="mixnote">타입 혼적 · 한 표로 보기</span>';return;}
   T.innerHTML=gc+SITE.dong.map((t,i)=>{if(!inG(t))return '';const st=typeAllDone(t);return `<button class="${st?'ok':''}" onclick="jump(${i})">${esc(tn(t))}${st?' ✔':''}</button>`;}).join('');
  }
@@ -500,7 +546,7 @@ function renderWork(){
  const keep=$('wrap').scrollTop;
  $('wrap').innerHTML='<div class="list">'+(L.length?L.map(i=>{const w=SITE.work[i],d=wD[i],q=w.q,done=d>=q,part=!done&&d>0;
   const big=done?'✔':part?(q-d):q,sub=done?`총 ${q}`:part?`/총 ${q}`:'총수량';
-  const cp=cutPrev(i),lk=cutOf(i)&&cD[i]<=0&&d===0;
+  const cp=cutPrev(i),lk=cutOf(i)&&prevOf(ckOf(i)).d<=0&&d===0;
   if(isNo(w)){const same=w.edge===w.vcut,sc=w.name==='소'?'s1':w.name==='대'?'s2':'s3';
    return `<div class="wr nc ${done?'done':part?'part':''}${lk?' lock':''} ${sel.has('w:'+w.id)?'sel':''}" onclick="clickWork(${i})">
    <div class="wn2"><small>규격</small><b>${esc(w.model)}</b></div>${cp}
@@ -514,46 +560,73 @@ function renderWork(){
    <div class="wq"><div class="wbig">${big}</div><div class="wsub">${sub}</div>${d>q?`<div class="ex">여분 +${d-q}</div>`:''}</div></div>`;}).join(''):'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';
  $('wrap').scrollTop=keep;
 }
-function cutPrev(i){const c=cutOf(i);if(!c)return '';const q=SITE.work[i].q,pd=cD[i],d=wD[i];
- return pd>=q?`<div class="bpv ok"><b>재단 완료 ✔</b><small>작업 가능</small></div>`:pd>0?`<div class="bpv mid"><b>재단 ${pd} / ${q}</b><small>${pd>d?`${pd-d}장 더 가능`:'재단 기다리는 중'}</small></div>`:`<div class="bpv no"><b>🔒 재단 전</b><small>입력 불가</small></div>`;}
-const cutMsg=i=>cD[i]<=0?'재단 수량이 아직 0장이라 입력할 수 없습니다':`재단된 수량은 ${cD[i]}장이라 ${cD[i]}장까지만 입력됩니다`;
+function cutPrev(i){const k=ckOf(i);if(k===null)return '';const c=CUTS()[k],p=prevOf(k);   // [0.15] 앞 공정(엣지 또는 재단) 현재 수량
+ return p.d>=c.q?`<div class="bpv ok"><span class="pl">${p.n}</span><b>${p.d.toLocaleString()}</b><small>완료 ✔</small></div>`:p.d>0?`<div class="bpv mid"><span class="pl">${p.n}</span><b>${p.d.toLocaleString()}</b><small>/ ${c.q.toLocaleString()}</small></div>`:`<div class="bpv no"><span class="pl">${p.n}</span><b>0</b><small>/ ${c.q.toLocaleString()} · 입력 불가</small></div>`;}
+const cutMsg=i=>{const k=ckOf(i),p=prevOf(k),cap=wCap(i);return p.d<=0?`${p.n} 수량이 아직 0장이라 입력할 수 없습니다`:`${p.n}된 수량은 ${p.d}장${wsum(k)-wD[i]>0?` (같은 No. 다른 카드 ${wsum(k)-wD[i]}장)`:''}이라 이 카드는 ${Math.max(0,cap)}장까지만 입력됩니다`;};
 function clickWork(i){const w=SITE.work[i];
- if(cutOf(i)&&cD[i]<=0&&wD[i]===0){toast('🔒 '+cutMsg(i));return;}
+ if(cutOf(i)&&prevOf(ckOf(i)).d<=0&&wD[i]===0){toast('🔒 '+cutMsg(i));return;}
  if(selMode){if(wDone(i))return;if(wLock(i)){toast(cutMsg(i));return;}const k='w:'+w.id;sel.has(k)?sel.delete(k):sel.add(k);bmsg='';renderWork();updateBar();return;}
  openModal({k:'w',i});}
 
-// ---------- [업그레이드 0.10] 재단 목록 (유리도어·픽스판넬) ----------
+// ---------- [0.15] 재단·엣지 목록 (No.별 줄) ----------
 const cutSize=c=>`${c.w} × ${c.h}`;
-const cutBase=c=>c.base==='유리규격'?'유리규격 기준':'재단규격 (마감 −5.5)';
+const cutBase=c=>c.base==='유리규격'?'유리규격 기준':c.base==='마감-5.5'?'재단규격 (마감 −5.5)':'재단규격';
 const hdTxt=c=>c.hd&&c.hd.length?'손잡이 '+c.hd.join(' + '):'';
+const edgeTxt=c=>c.ew!==undefined?`${c.face||((c.ew+c.eh)+'면')} · 폭 ${c.ew} · 높이 ${c.eh}`:'';
+// 엣지 위치 그림: 긴 쪽을 가로로, 비율은 실물대로, 변 옆 숫자 = 그 변의 길이, ▲ = 엣지 붙이는 변, 줄무늬 = 결(높이 방향)
+function edgeSvg(w,h,ew,eh,W,H,fs,id){
+ w=Number(w);h=Number(h);ew=Number(ew)||0;eh=Number(eh)||0;if(!w||!h)return '';
+ const hor=h>=w,L=hor?h:w,S=hor?w:h,a=fs*0.5,hE=hor?eh:ew,vE=hor?ew:eh;
+ const lab=String(S).length*fs*0.62+a+10,aw=W-lab-a*2-12,ah=H-fs-a*4-14;
+ const k=Math.min(aw/L,ah/S),lw=Math.max(L*k,40),sh=Math.max(S*k,16),x=lab+(aw-lw)/2,y=fs+a*2+10+(ah-sh)/2;
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse">${hor?'<line x1="0" y1="3" x2="6" y2="3" stroke="#c9d3e0"/>':'<line x1="3" y1="0" x2="3" y2="6" stroke="#c9d3e0"/>'}</pattern></defs>`;
+ s+=`<rect x="${x}" y="${y}" width="${lw}" height="${sh}" fill="url(#${id})" stroke="#17345c" stroke-width="2"/>`;
+ s+=`<text x="${x+lw/2}" y="${y-(hE>=2?a*2+6:a)-4}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#17345c">${L}</text>`;
+ s+=`<text x="${x-(vE>=1?a+6:4)}" y="${y+sh/2+fs*0.35}" text-anchor="end" font-size="${fs}" font-weight="800" fill="#17345c">${S}</text>`;
+ const tri=(px,py,d)=>{const p=d==='u'?`${px-a},${py+a} ${px+a},${py+a} ${px},${py}`:d==='d'?`${px-a},${py-a} ${px+a},${py-a} ${px},${py}`:d==='r'?`${px-a},${py-a} ${px-a},${py+a} ${px},${py}`:`${px+a},${py-a} ${px+a},${py+a} ${px},${py}`;return `<polygon points="${p}" fill="#c0392b"/>`;};
+ if(hE>=1)s+=tri(x+lw/2,y+sh+3,'u');if(hE>=2)s+=tri(x+lw/2,y-3,'d');
+ if(vE>=1)s+=tri(x-3,y+sh/2,'r');if(vE>=2)s+=tri(x+lw+3,y+sh/2,'l');
+ return s+'</svg>';}
 function renderCut(){
- const keep=$('wrap').scrollTop,L=[];SITE.work.forEach((w,i)=>{if(!cutOf(i))return;if(cLeft&&cDone(i))return;L.push(i);});
- $('wrap').innerHTML='<div class="list">'+(L.length?L.map(i=>{const w=SITE.work[i],c=w.cutInfo||{},d=cD[i],q=w.q,done=d>=q,part=!done&&d>0;
-  return `<div class="bp ${done?'done':part?'part':''} ${sel.has('c:'+w.id)?'sel':''}" onclick="clickCut(${i})">
-   <div class="bno">${esc(w.id)}</div>
-   <div class="bmid"><div class="bsz">${c.w?cutSize(c):'규격 없음'}<span class="bmat">${esc(c.mat||'')}</span></div>
-    <div class="bmeta"><span class="bd cb">${cutBase(c)}</span>${hdTxt(c)?`<span class="bd hd">${esc(hdTxt(c))}</span>`:''}<span>마감 ${esc((c.fin||[]).join(', '))}</span></div></div>
-   <div class="bq"><b>${done?'✔ '+q:d+' / '+q}</b><small>${done?(d>q?'여분 +'+(d-q):'완료'):part?'남은 '+(q-d)+'장':'장'}</small></div></div>`;}).join(''):'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';
+ const E=mode==='edge',C=CUTS(),keep=$('wrap').scrollTop,L=[];
+ C.forEach((c,k)=>{if(E&&eD[k]===null)return;const d=E?eD[k]:cD[k];if(cLeft&&d>=c.q)return;L.push(k);});
+ const rows=L.map(k=>{const c=C[k],ci=c.info||{},d=E?eD[k]:cD[k],q=c.q,done=d>=q,part=!done&&d>0;
+  const qcell=`<div class="cq"><b>${done?'✔ '+q.toLocaleString():d.toLocaleString()+' / '+q.toLocaleString()}</b><small>${done?(d>q?'여분 +'+(d-q):'완료'):part?'남은 '+(q-d).toLocaleString()+'장':'장'}</small></div>`;
+  const badges=`<span class="bd cb">${cutBase(ci)}</span>${edgeTxt(ci)?`<span class="bd eg">${esc(edgeTxt(ci))}</span>`:''}${ci.emat?`<span class="bd eg">${esc(ci.emat)}</span>`:''}${hdTxt(ci)?`<span class="bd hd">${esc(hdTxt(ci))}</span>`:''}${ci.fin&&ci.fin.length?`<span>마감 ${esc(ci.fin.join(' · '))}</span>`:''}`;
+  if(!E)return `<div class="cr ct ${done?'done':part?'part':''} ${sel.has('c:'+c.no)?'sel':''}" onclick="clickCut(${k})">
+   <div class="cno">${esc(c.no)}</div><div class="cmid"><div class="csz">${ci.w?cutSize(ci):'규격 없음'}<span class="bmat">${esc(ci.mat||'')}</span></div><div class="bmeta">${badges}</div></div>${qcell}</div>`;
+  const pc=cD[k],lock=pc<=0&&d===0;
+  const pv=pc>=q?`<div class="cpv ok"><span class="pl">재단</span><b>${pc.toLocaleString()}</b><small>완료 ✔</small></div>`:pc>0?`<div class="cpv mid"><span class="pl">재단</span><b>${pc.toLocaleString()}</b><small>/ ${q.toLocaleString()}</small></div>`:`<div class="cpv no"><span class="pl">재단</span><b>0</b><small>/ ${q.toLocaleString()} · 입력 불가</small></div>`;
+  return `<div class="cr ce ${done?'done':part?'part':''}${lock?' lock':''} ${sel.has('e:'+c.no)?'sel':''}" onclick="clickEdge(${k})">
+   <div class="cno">${esc(c.no)}</div>${pv}<div class="cdw">${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,250,116,17,'eg'+k)}</div>
+   <div class="cmid"><div class="csz">${ci.w?cutSize(ci):'규격 없음'}<span class="bmat">${esc(ci.mat||'')}</span></div><div class="bmeta">${badges}</div></div>${qcell}</div>`;}).join('');
+ const hdr=E?'<div class="cr ce chd"><div>No.</div><div>재단 (앞 공정)</div><div>엣지 위치</div><div>재단규격 · 엣지</div><div>엣지 입력</div></div>':'';
+ $('wrap').innerHTML='<div class="list">'+(L.length?hdr+rows:'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';
  $('wrap').scrollTop=keep;
 }
-function clickCut(i){const w=SITE.work[i];
- if(selMode){if(cDone(i))return;const k='c:'+w.id;sel.has(k)?sel.delete(k):sel.add(k);bmsg='';renderCut();updateBar();return;}
- openModal({k:'c',i});}
+function clickCut(k){const c=CUTS()[k];
+ if(selMode){if(cDone(k))return;const s='c:'+c.no;sel.has(s)?sel.delete(s):sel.add(s);bmsg='';renderCut();updateBar();return;}
+ openModal({k:'c',i:k});}
+const edgeMsg=k=>cD[k]<=0?'재단 수량이 아직 0장이라 엣지를 입력할 수 없습니다':`재단된 수량은 ${cD[k]}장이라 엣지는 ${cD[k]}장까지만 입력됩니다`;
+function clickEdge(k){const c=CUTS()[k];
+ if(cD[k]<=0&&eD[k]===0){toast('🔒 '+edgeMsg(k));return;}
+ if(selMode){if(eDone(k))return;if(cD[k]<=eD[k]){toast(edgeMsg(k));return;}const s='e:'+c.no;sel.has(s)?sel.delete(s):sel.add(s);bmsg='';renderCut();updateBar();return;}
+ openModal({k:'e',i:k});}
 const clsOf=()=>String(PO||'').slice(0,2)==='26'?'주방가구':'일반가구';
-function cutTag(i,n,test){const w=SITE.work[i],c=w.cutInfo||{};
+function cutTag(k,n,test){const c=CUTS()[k],ci=c.info||{},hd=KIND==='손잡이도어'?'':hdTxt(ci);   // 손잡이도어는 대·소를 가공에서 나누므로 태그에 안 적음
  return `<div class="tag"><table>
  <tr><td colspan="2" class="top">${esc(KIND||'재단')}</td></tr>
  <tr><td class="h">P O</td><td>${esc(PO)}</td></tr>
  <tr><td class="h">현장명</td><td class="nm">${esc(SITE.site)}</td></tr>
- <tr><td class="h">시트넘버</td><td>${esc(c.mat||'')}</td></tr>
- <tr><td colspan="2">${clsOf()}${hdTxt(c)?' · '+esc(hdTxt(c)):''}</td></tr>
- <tr><td class="h">사이즈<div class="sb">(${cutBase(c)})</div></td><td class="e">${c.w} X ${c.h}</td></tr>
+ <tr><td class="h">시트넘버</td><td>${esc(ci.mat||'')}</td></tr>
+ <tr><td colspan="2">${clsOf()}${hd?' · '+esc(hd):''}</td></tr>
+ <tr><td class="h">사이즈<div class="sb">(${cutBase(ci)})</div></td><td class="e">${ci.w} X ${ci.h}</td></tr>
  <tr><td class="h">수량</td><td><span class="e">${n}</span> 개</td></tr>
- </table><div class="no">${esc(w.id)}</div>${test?'<div class="test">시험 인쇄 — 실적에 들어가지 않은 태그입니다</div>':''}</div>`;}
+ </table><div class="no">${esc(c.no)}</div>${test?'<div class="test">시험 인쇄 — 실적에 들어가지 않은 태그입니다</div>':''}</div>`;}
 function cutPrint(html){$('print').innerHTML=html;document.body.classList.add('pvprint');setTimeout(()=>window.print(),50);}
-function cutSample(){const i=SITE.work.findIndex((w,j)=>cutOf(j));if(i>=0)cutPrint(cutTag(i,SITE.work[i].q,true));}
+function cutSample(){if(CUTS().length)cutPrint(cutTag(0,CUTS()[0].q,true));}
 function cutAskPrint(list){list=list.filter(x=>x.n>0);if(!list.length)return;cutAsk=list;
- const lines=list.slice(0,6).map(x=>{const w=SITE.work[x.i],c=w.cutInfo||{};return `<div style="font-size:17px;font-weight:800;margin:2px 0">${esc(w.id)} · ${c.w} X ${c.h} · <span style="color:#c0392b">${x.n}개</span></div>`;}).join('')+(list.length>6?`<div class="info">외 ${list.length-6}줄</div>`:'');
+ const lines=list.slice(0,6).map(x=>{const c=CUTS()[x.i],ci=c.info||{};return `<div style="font-size:17px;font-weight:800;margin:2px 0">${esc(c.no)} · ${ci.w} X ${ci.h} · <span style="color:#c0392b">${x.n}개</span></div>`;}).join('')+(list.length>6?`<div class="info">외 ${list.length-6}줄</div>`:'');
  $('mb').innerHTML=`<h2>태그를 인쇄할까요?</h2><div class="info">재단 입력이 저장되었습니다. 인쇄하면 A5 태그 ${list.length}장이 나옵니다.</div>${lines}
  <div class="row" style="margin-top:14px"><button class="btn ok" style="width:auto;flex:1;font-size:26px" onclick="cutPrintAsk(true)">O 인쇄</button><button class="btn warn" style="width:auto;flex:1;font-size:26px" onclick="cutPrintAsk(false)">X 안 함</button></div>`;
  $('modal').style.display='flex';}
@@ -569,7 +642,7 @@ function renderPack(){
   const rows=ids.filter(i=>!pReady||pstat(i)==='ready'||pstat(i)==='part');
   h+=`<h3 class="grp ${all?'ok':''}">${py?esc(py):'포장 박스 (번호순)'} — 포장 완료 ${dn}/${ids.length}박스${all?' ✔ 동별 시작 가능':''}</h3>`;
   rows.forEach(i=>{any=true;const b=SITE.pack[i],s=pstat(i),E=Eof(i),Lx=Lof(i);
-   h+=`<div class="pr ${s} ${sel.has('p:'+b.box)?'sel':''}" onclick="clickPack(${i})"><div class="pb">${esc(labP(b.box,b.pyeong))}</div>
+   h+=`<div class="pr ${s} ${sel.has('p:'+b.box)?'sel':''}" onclick="clickPack(${i})"><div class="pb">${pbLab(labP(b.box,b.pyeong))}</div>
     <div class="pm">${b.lines.map(l=>{const ok=lineOK(l)||OVR.has(b.box),sh=lineShort(l);return `<div class="ln ${ok?'ok':'no'}"><b class="le">${esc(l.edge||l.model)}</b> ${esc(l.name)}${l.vcut?` <span>V컷 ${esc(l.vcut)}</span>`:''}${noTag(l)}${wprog(l)}${sh>0&&ok?` <i class="sh">⚠ 작업 부족 −${sh}</i>`:''}${lineExtra(l)>0?` <i class="exl">＋ 작업 여분 ${lineExtra(l)}</i>`:''}</div>`;}).join('')}<div class="pmeta">박스 ${b.n}개${tpTxt(b)?`<span class="tpm"> · 타입 ${tpTxt(b)}</span>`:''}</div></div>
     ${tpBlk(b)}${isIsl(b)?'<div class="isl">아일</div>':''}<div class="ps"><span class="st ${s}">${LBL[s]}</span><div class="pcnt">${E}/${b.n}</div>${s!=='done'&&packable(i)&&shortOf(i)>0?`<div class="psm" style="color:#b3261e;font-weight:900">부족 −${shortOf(i)}</div>`:''}${(()=>{const c=capOf(i),rem=b.n-E;if(c===null||rem<=0)return '';return c<=0?`<div class="psm" style="color:#b3261e;font-weight:900">⚠ 가공 필요<br>포장 가능 0박스</div>`:`<div class="psm" style="color:#1d6b2f;font-weight:900;font-size:calc(15px*var(--f))">포장 가능<br>${Math.min(c,rem)}박스</div>`;})()}${Lx>0?`<div class="psm">동별 올림 ${Lx}</div>`:''}</div></div>`;});
  });
@@ -646,8 +719,11 @@ function clickDong(ti,ri,ci){
 
 // ---------- 모달 (작업/포장/동별 공통) ----------
 function ctxOf(c){
- if(c.k==='c'){const w=SITE.work[c.i],ci=w.cutInfo||{};return {title:`재단 · ${esc(w.id)}`,head:ci.w?cutSize(ci):esc(w.id),sub:`${cutBase(ci)} · ${esc(ci.mat||'')}${hdTxt(ci)?' · '+esc(hdTxt(ci)):''}<br>마감 ${esc((ci.fin||[]).join(', '))}${wD[c.i]>0?`<br>작업(경첩+NC가공) ${wD[c.i]}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,q:w.q,d:cD[c.i],unit:'장',what:'재단한',body:{type:'재단',box:w.id,ci:0},extra:'<div class="tagnote">입력하면 \'태그를 인쇄할까요?\' 를 물어봅니다 (O = 이번 수량으로 A5 태그 1장)</div>',blocked:false,tail:'재단한 만큼 작업(경첩+NC가공) 탭에서 입력할 수 있게 됩니다.'};}
- if(c.k==='w'&&isNo(c.w=SITE.work[c.i])){const w=c.w;return {cap:wCap(c.i),title:`작업 · 규격 ${esc(w.model)} · ${esc(w.name)}`,head:esc(w.model+' '+w.name),sub:`재단(가공 전) <b>${esc(w.edge)}</b><br>마감(가공 후) <b>${esc(w.vcut)}</b><br>${esc(w.proc)}${w.note?'<br>'+esc(w.note):''}`,q:w.q,d:wD[c.i],unit:'장',what:'가공한',body:{type:'작업',box:w.id,ci:0},extra:'',blocked:false,tail:'여기서 입력한 수량은 포장 화면의 해당 박스에 "가공 ○/○"로 자동 표시됩니다.'};}
+ if(c.k==='c'){const C=CUTS()[c.i],ci=C.info||{},nx=eD[c.i]!==null?{n:'엣지',d:eD[c.i]}:{n:'가공(경첩+NC)',d:wsum(c.i)};return {title:`재단 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${cutBase(ci)} · ${esc(ci.mat||'')}${hdTxt(ci)?' · '+esc(hdTxt(ci)):''}${ci.fin&&ci.fin.length?'<br>마감 '+esc(ci.fin.join(' · ')):''}${nx.d>0?`<br>${nx.n} ${nx.d}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,q:C.q,d:cD[c.i],unit:'장',what:'재단한',body:{type:'재단',box:C.no,ci:0},extra:'<div class="tagnote">입력하면 \'태그를 인쇄할까요?\' 를 물어봅니다 (O = 이번 수량으로 A5 태그 1장)</div>',blocked:false,tail:eD[c.i]!==null?'재단한 만큼 엣지 탭에서 입력할 수 있게 됩니다.':'재단한 만큼 가공 탭에서 입력할 수 있게 됩니다.'};}
+ if(c.k==='e'){const C=CUTS()[c.i],ci=C.info||{},ws=wsum(c.i);return {cap:cD[c.i],capName:'재단',title:`엣지 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${esc(edgeTxt(ci))}${ci.emat?' · '+esc(ci.emat):''}${ws>0?`<br>가공(경첩+NC) ${ws}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,
+   pre:`<div class="mdw">${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,560,190,24,'mdw')}</div><div class="mst"><div class="cu">재단<b>${cD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>엣지 완료<b>${eD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>지금 입력 가능<b>${Math.max(0,cD[c.i]-eD[c.i]).toLocaleString()}</b>장까지</div></div>`,
+   q:C.q,d:eD[c.i],unit:'장',what:'엣지 붙인',body:{type:'엣지',box:C.no,ci:0},extra:'',blocked:false,tail:'엣지한 만큼 가공 탭에서 입력할 수 있게 됩니다.'};}
+ if(c.k==='w'&&isNo(c.w=SITE.work[c.i])){const w=c.w;return {cap:wCap(c.i),capName:cutOf(c.i)?prevOf(ckOf(c.i)).n:'',title:`작업 · 규격 ${esc(w.model)} · ${esc(w.name)}`,head:esc(w.model+' '+w.name),sub:`재단(가공 전) <b>${esc(w.edge)}</b><br>마감(가공 후) <b>${esc(w.vcut)}</b><br>${esc(w.proc)}${w.note?'<br>'+esc(w.note):''}`,q:w.q,d:wD[c.i],unit:'장',what:'가공한',body:{type:'작업',box:w.id,ci:0},extra:'',blocked:false,tail:'여기서 입력한 수량은 포장 화면의 해당 박스에 "가공 ○/○"로 자동 표시됩니다.'};}
  if(c.k==='w'){const w=SITE.work[c.i];return {title:'작업'+(w.no?' · '+esc(w.no):''),head:esc(w.edge||w.model),sub:`${esc(w.name)}${w.vcut?'<br>V컷 '+esc(w.vcut):''}`,q:w.q,d:wD[c.i],unit:'개',what:'만든',body:{type:'작업',box:w.id,ci:0},
    extra:'',blocked:false,tail:w.codes?'작업이 모두 끝나면 이 부재가 들어가는 포장 박스가 "포장 가능"으로 바뀝니다.':'이 품목은 포장리스트와 연결되지 않습니다 (작업 체크만).'};}
  if(c.k==='p'){const b=SITE.pack[c.i],can=packable(c.i);return {title:`포장 · ${b.pyeong?esc(b.pyeong)+' ':''}박스 ${esc(labP(b.box,b.pyeong))}${isIsl(b)?' · 아일랜드':''}`,head:esc(labP(b.box,b.pyeong)),sub:b.lines.map(l=>'<b>'+esc(l.edge||l.model)+'</b> '+esc(l.name)+(l.vcut?' · V컷 '+esc(l.vcut):'')+noTag(l)+wprog(l)).join('<br>')+(tpTxt(b)?'<br>타입 '+esc(tpTxt(b)):''),q:b.n,d:Eof(c.i),unit:'박스',what:'포장한',body:{type:'포장',box:b.box,ci:0},
@@ -681,13 +757,14 @@ async function setOvr(box,on){
 }
 function openModal(c){cur=c;$('mb').innerHTML='';renderModal();$('modal').style.display='flex';}
 function renderModal(){
- if(!cur)return;const x=ctxOf(cur),q=x.q,d=x.d,left0=Math.max(0,q-d),isW=cur.k==='w'||cur.k==='c';
+ if(!cur)return;const x=ctxOf(cur),q=x.q,d=x.d,left0=Math.max(0,q-d),isW=cur.k==='w'||cur.k==='c'||cur.k==='e';
  const cap=x.cap==null?null:x.cap,lim=cap==null?null:Math.max(0,cap-d),left=lim==null?left0:Math.min(left0,lim);
- if(cap!=null&&cap<q)x.extra=`<div class="tagnote" style="background:#fff4e6;border-color:#f0a35e;color:#a24400">${cap<=0?'🔒 재단 수량이 아직 0장이라 입력할 수 없습니다':`재단된 수량은 ${cap}장 — 지금 ${lim}장까지만 입력할 수 있습니다`}</div>`+(x.extra||'');
+ const cn=x.capName||'재단';
+ if(cap!=null&&cap<q)x.extra=`<div class="tagnote" style="background:#fff4e6;border-color:#f0a35e;color:#a24400">${cap<=0?`🔒 ${cn} 수량이 아직 0장이라 입력할 수 없습니다`:`${cn}된 수량 기준 — 지금 ${lim}장까지만 입력할 수 있습니다`}</div>`+(x.extra||'');
  const keep=$('n')?$('n').value:'',keepM=$('m')?$('m').textContent:'',keepP=$('pin')?$('pin').value:'';
- $('mb').innerHTML=`<h2>${x.title}</h2><div class="info" style="font-size:30px;font-weight:900;color:var(--navy)">${x.head}</div>${x.sub?`<div class="info">${x.sub}</div>`:''}${x.extra}
+ $('mb').innerHTML=`<h2>${x.title}</h2><div class="info" style="font-size:30px;font-weight:900;color:var(--navy)">${x.head}</div>${x.sub?`<div class="info">${x.sub}</div>`:''}${x.pre||''}${x.extra}
  <div class="big">전체 <b>${q}</b>${x.unit} · 지금까지 <b>${d}</b> · ${d>q?`<b style="color:#1d6b2f">여분 +${d-q}</b>`:`<b style="color:#c0392b">남은 ${left}</b>`}</div>${isW?`<div class="lbl" style="color:#1d6b2f">여분으로 더 만들었으면 [추가]나 [수량 직접 수정]에 그대로 적으세요 </div>`:''}
- <button class="btn ok" ${left===0||busy||x.blocked||x.noAll?'disabled':''} onclick="act('add',${left})">${cap!=null&&cap<q?`재단된 만큼 완료 (${left}${x.unit})`:`전부 완료 (남은 ${left}${x.unit})`}</button>
+ <button class="btn ok" ${left===0||busy||x.blocked||x.noAll?'disabled':''} onclick="act('add',${left})">${cap!=null&&cap<q?`${cn}된 만큼 완료 (${left}${x.unit})`:`전부 완료 (남은 ${left}${x.unit})`}</button>
  <div class="lbl">일부만 했을 때 — 이번에 ${x.what} 개수</div>
  <div class="row"><input id="n" type="number" inputmode="numeric" min="1" placeholder="개수" value="${esc(keep)}"><button class="btn sec" ${busy||x.blocked?'disabled':''} onclick="act('add',parseInt($('n').value))">추가</button></div>
  <div class="msg" id="m">${esc(keepM)}</div>${x.tail?`<div class="lbl">${x.tail}</div>`:''}
@@ -699,11 +776,11 @@ function renderModal(){
 }
 function closeM(){$('modal').style.display='none';cur=null;$('mb').innerHTML='';}
 function msg(t){const m=$('m');if(m)m.textContent=t;}
-function setRaw(c,v){if(c.k==='c')cD[c.i]=v;else if(c.k==='w')wD[c.i]=v;else if(c.k==='p')pD[c.i]=v;else dD[c.ti][c.ri][c.ci]=v;}
+function setRaw(c,v){if(c.k==='c')cD[c.i]=v;else if(c.k==='e')eD[c.i]=v;else if(c.k==='w')wD[c.i]=v;else if(c.k==='p')pD[c.i]=v;else dD[c.ti][c.ri][c.ci]=v;}
 async function act(kind,v){
  if(!cur||busy)return;const x=ctxOf(cur),q=x.q;
  if(kind==='add'&&!(v>0)){msg('개수를 입력해 주세요');return;}
- if(kind==='set'&&!(v>=0&&(cur.k==='w'||cur.k==='c'||v<=q))){msg(cur.k==='w'||cur.k==='c'?'0 이상으로 입력해 주세요':`0~${q} 사이로 입력해 주세요`);return;}
+ if(kind==='set'&&!(v>=0&&(cur.k==='w'||cur.k==='c'||cur.k==='e'||v<=q))){msg(cur.k==='w'||cur.k==='c'||cur.k==='e'?'0 이상으로 입력해 주세요':`0~${q} 사이로 입력해 주세요`);return;}
  busy=true;renderModal();
  const body=Object.assign({action:kind,po:PO},x.body);if(kind==='add')body.n=v;if(kind==='set')body.value=v;if(both&&x.both&&kind==='add')body.both=true;
  try{const res=await post(body);busy=false;
@@ -715,35 +792,38 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!PVON)closeM()
 
 // ---------- 여러 칸 선택 ----------
 function pruneSel(){[...sel].forEach(k=>{
- if(k[0]==='c'){const i=wIdx[k.slice(2)];if(i===undefined||cDone(i))sel.delete(k);}
+ if(k[0]==='c'){const i=cIdx[k.slice(2)];if(i===undefined||cDone(i))sel.delete(k);}
+ else if(k[0]==='e'){const i=cIdx[k.slice(2)];if(i===undefined||eDone(i)||cD[i]<=eD[i])sel.delete(k);}
  else if(k[0]==='w'){const i=wIdx[k.slice(2)];if(i===undefined||wDone(i)||wLock(i))sel.delete(k);}
  else if(k[0]==='p'){const i=pIdx[k.slice(2)];if(i===undefined||pstat(i)==='done'||!packable(i))sel.delete(k);}
  else{const [ti,ri,ci]=k.slice(2).split('_').map(Number);if(dD[ti][ri][ci]>=SITE.dong[ti].rows[ri].q[ci])sel.delete(k);}});}
 function toggleSel(){selMode=!selMode;if(!selMode)clearSel(true);document.body.classList.toggle('selmode',selMode);$('selbtn').className='hb'+(selMode?' on':'');$('selbtn').textContent=selMode?'선택 모드 끄기':'여러 칸 선택';bmsg='';refresh();}
 function clearSel(silent){sel.clear();bmsg='';if(!silent)refresh();}
-function selLabel(){return mode==='work'||mode==='cut'?'줄':mode==='pack'?'박스':'칸';}
+function selLabel(){return mode==='work'||mode==='cut'||mode==='edge'?'줄':mode==='pack'?'박스':'칸';}
 function updateBar(){
  const b=$('bar');if(!selMode){b.style.display='none';return;}b.style.display='flex';
  const n=sel.size,u=selLabel(),verb=mode==='pack'?'포장 완료':'완료';
  b.innerHTML=(bmsg?`<div class="bm">${esc(bmsg)}</div>`:'')+
- `<button class="btn ok" ${n&&!busy?'':'disabled'} onclick="bulkDone()">${n?`선택한 ${n}${u} 전부 ${verb}`:`${verb}할 ${mode==='pack'?'박스를':mode==='work'||mode==='cut'?'줄을':'칸을'} 눌러 선택하세요`}</button>`+
+ `<button class="btn ok" ${n&&!busy?'':'disabled'} onclick="bulkDone()">${n?`선택한 ${n}${u} 전부 ${verb}`:`${verb}할 ${mode==='pack'?'박스를':mode==='work'||mode==='cut'||mode==='edge'?'줄을':'칸을'} 눌러 선택하세요`}</button>`+
  `<button class="btn sec" ${n?'':'disabled'} onclick="clearSel()">선택 해제</button>`+
  (lastBatch?`<button class="btn warn" ${busy?'disabled':''} onclick="bulkUndo()">방금 일괄 입력 취소</button>`:'');
 }
 function itemsOfSel(){return [...sel].map(k=>{
  if(k[0]==='c')return {type:'재단',box:k.slice(2),ci:0};
+ if(k[0]==='e')return {type:'엣지',box:k.slice(2),ci:0};
  if(k[0]==='w')return {type:'작업',box:k.slice(2),ci:0};
  if(k[0]==='p')return {type:'포장',box:k.slice(2),ci:0};
  const [ti,ri,ci]=k.slice(2).split('_').map(Number);return {type:SITE.dong[ti].name,box:SITE.dong[ti].rows[ri].box,ci};});}
 function applyCells(cells){cells.forEach(c=>{
- if(c.type==='재단'){const i=wIdx[c.box];if(i!==undefined)cD[i]=c.d;}
+ if(c.type==='재단'){const i=cIdx[c.box];if(i!==undefined)cD[i]=c.d;}
+ else if(c.type==='엣지'){const i=cIdx[c.box];if(i!==undefined)eD[i]=c.d;}
  else if(c.type==='작업'){const i=wIdx[c.box];if(i!==undefined)wD[i]=c.d;}
  else if(c.type==='포장'){const i=pIdx[c.box];if(i!==undefined)pD[i]=c.d;}
  else{const ti=SITE.dong.findIndex(T=>T.name===c.type);if(ti<0)return;const ri=SITE.dong[ti].rows.findIndex(r=>r.box===c.box);if(ri>=0)dD[ti][ri][c.ci]=c.d;}});}
 async function bulkDone(){
  if(!sel.size||busy)return;const items=itemsOfSel();busy=true;bmsg='';updateBar();
  try{const bd={action:'bulk',po:PO,items};if(both&&mode==='dong')bd.both=true;const res=await post(bd);busy=false;
-  if(res.ok){const before=res.cells.filter(c=>c.type==='재단').map(c=>{const i=wIdx[c.box];return {i,n:c.d-(cD[i]||0)};});applyCells(res.cells);sel.clear();lastBatch=res.batch;if(before.length)setTimeout(()=>cutAskPrint(before),0);bmsg=res.cells.filter(c=>c.type!=='포장'||mode==='pack').length+selLabel()+' 완료했습니다'+(bd.both?' (포장에도 같이 반영)':'')+(res.warn?' · '+res.warn:'');netOk(true);}
+  if(res.ok){const before=res.cells.filter(c=>c.type==='재단').map(c=>{const i=cIdx[c.box];return {i,n:c.d-(cD[i]||0)};});applyCells(res.cells);sel.clear();lastBatch=res.batch;if(before.length)setTimeout(()=>cutAskPrint(before),0);bmsg=res.cells.filter(c=>c.type!=='포장'||mode==='pack').length+selLabel()+' 완료했습니다'+(bd.both?' (포장에도 같이 반영)':'')+(res.warn?' · '+res.warn:'');netOk(true);}
   else{bmsg=res.msg||'저장하지 못했습니다';poll();}
  }catch(e){busy=false;netOk(false);bmsg='서버에 연결되지 않아 저장되지 않았습니다. 다시 눌러 주세요.';}
  refresh();
