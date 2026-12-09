@@ -311,7 +311,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.19',APP_DATE='2026.12.09';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.20',APP_DATE='2026.12.09';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -741,8 +741,9 @@ function ctxOf(c){
  if(c.k==='b'){const C=CUTS()[c.i],ci=C.info||{},p=prevSt(c.i,'b'),ws=wsum(c.i);return {cap:p?p.d:null,capName:p?p.n:'',title:`보링 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${esc(ci.name||'')}${ci.mat?' · '+esc(ci.mat):''}<br>보링은 도면을 확인하고 작업해 주세요${ws>0?`<br>가공 ${ws}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,
    pre:p?`<div class="mst"><div class="cu">${p.n}<b>${p.d.toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>보링 완료<b>${bD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>지금 입력 가능<b>${Math.max(0,p.d-bD[c.i]).toLocaleString()}</b>장까지</div></div>`:'',
    q:C.q,d:bD[c.i],unit:'장',what:'보링한',body:{type:'보링',box:C.no,ci:0},extra:'',blocked:false,tail:'보링한 만큼 가공 탭에서 입력할 수 있게 됩니다.'};}
- if(c.k==='e'){const C=CUTS()[c.i],ci=C.info||{},ws=bD[c.i]!==null?bD[c.i]:wsum(c.i);return {cap:cD[c.i],capName:'재단',title:`엣지 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${esc(edgeTxt(ci))}${ci.emat?' · '+esc(ci.emat):''}${ws>0?`<br>${bD[c.i]!==null?'보링':'가공'} ${ws}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,
-   pre:`<div class="mdw">${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,560,190,24,'mdw')}</div><div class="mst"><div class="cu">재단<b>${cD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>엣지 완료<b>${eD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>지금 입력 가능<b>${Math.max(0,cD[c.i]-eD[c.i]).toLocaleString()}</b>장까지</div></div>`,
+ if(c.k==='e'){const C=CUTS()[c.i],ci=C.info||{},ws=bD[c.i]!==null?bD[c.i]:wsum(c.i);const NC=cD[c.i]===null;   // [0.20] 엣지만 하는 줄(재단 없음) — 앞 공정 없이 바로 입력
+  return {cap:NC?null:cD[c.i],capName:'재단',title:`엣지 · ${esc(C.no)}`,head:ci.w?cutSize(ci):esc(C.no),sub:`${esc(edgeTxt(ci))}${ci.emat?' · '+esc(ci.emat):''}${ws>0?`<br>${bD[c.i]!==null?'보링':'가공'} ${ws}장 입력됨 — 이 아래로는 줄일 수 없습니다`:''}`,
+   pre:`<div class="mdw">${edgeSvg(ci.w,ci.h,ci.ew,ci.eh,560,190,24,'mdw')}</div><div class="mst"><div class="cu">재단<b>${NC?'없음':cD[c.i].toLocaleString()}</b>${NC?'엣지만 작업':`/ ${C.q.toLocaleString()}`}</div><div>엣지 완료<b>${eD[c.i].toLocaleString()}</b>/ ${C.q.toLocaleString()}</div><div>지금 입력 가능<b>${Math.max(0,(NC?C.q:cD[c.i])-eD[c.i]).toLocaleString()}</b>장까지</div></div>`,
    q:C.q,d:eD[c.i],unit:'장',what:'엣지 붙인',body:{type:'엣지',box:C.no,ci:0},extra:'',blocked:false,tail:`엣지한 만큼 ${bD[c.i]!==null?'보링':'가공'} 탭에서 입력할 수 있게 됩니다.`};}
  if(c.k==='w'&&isNo(c.w=SITE.work[c.i])){const w=c.w;return {cap:wCap(c.i),capName:cutOf(c.i)?prevOf(ckOf(c.i)).n:'',title:`작업 · 규격 ${esc(w.model)} · ${esc(w.name)}`,head:esc(w.model+' '+w.name),sub:`재단(가공 전) <b>${esc(w.edge)}</b><br>마감(가공 후) <b>${esc(w.vcut)}</b><br>${esc(w.proc)}${w.note?'<br>'+esc(w.note):''}`,q:w.q,d:wD[c.i],unit:'장',what:'가공한',body:{type:'작업',box:w.id,ci:0},extra:'',blocked:false,tail:'여기서 입력한 수량은 포장 화면의 해당 박스에 "가공 ○/○"로 자동 표시됩니다.'};}
  if(c.k==='w'){const w=SITE.work[c.i];return {title:'작업'+(w.no?' · '+esc(w.no):''),head:esc(w.edge||w.model),sub:`${esc(w.name)}${w.vcut?'<br>V컷 '+esc(w.vcut):''}`,q:w.q,d:wD[c.i],unit:'개',what:'만든',body:{type:'작업',box:w.id,ci:0},
