@@ -139,7 +139,7 @@ tr.boxstart td{border-top:2px solid #8c98a9}
 tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;padding:4px 10px;font-size:calc(15px*var(--s));position:sticky;left:0}
 /* 모달/바 */
 #modal{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center;z-index:50}
-#modal .box{background:#fff;border-radius:14px;padding:18px 20px;width:min(460px,94vw);max-height:92vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#modal .box{background:#fff;border-radius:14px;padding:18px 20px;width:min(460px,calc(94vw / var(--zm,1)));max-height:92vh;max-height:calc(94dvh / var(--zm,1));overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #modal h2{margin:0 0 4px;font-size:19px}
 #modal .info{color:#44546a;margin-bottom:10px;font-size:14px;line-height:1.5}
 #modal .big{font-size:15px;margin:6px 0 12px}
@@ -311,7 +311,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.18',APP_DATE='2026.12.09';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.19',APP_DATE='2026.12.09';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
