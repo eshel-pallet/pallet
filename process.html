@@ -311,7 +311,7 @@ html.testlook body::before{content:'업그레이드 시험판 · 현장용 아�
 <script>
 let API='https://script.google.com/macros/s/AKfycbxCtTMU3C58wF6QQbILjJMajkcL6zbzhJKoIuog2W8oySj4hICMejmE73J92B1BaUN7tQ/exec';   // ★ 업그레이드 시험 서버 (현장용 서버 아님)
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiUp',q);API=localStorage.getItem('apiUp')||'';}catch(e){}}
-const APP_VER='0.21',APP_DATE='2026.12.09';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
+const APP_VER='0.22',APP_DATE='2026.12.09';   // 업그레이드 화면 버전 (0.9 = 현장용 체크리스트 3.1 기반 + 뒷판 공정)
 const $=id=>document.getElementById(id);
 const TEST_LOOK=true;   // ★ 시험판 색 (보라 줄무늬). 정식 배포 때 false 로 바꾸면 원래 색으로 돌아감
 if(TEST_LOOK)document.documentElement.classList.add('testlook');
@@ -333,7 +333,8 @@ const isIsl=b=>b.lines.some(l=>l.grp==='아일');
 const isNo=w=>/^No\./.test(w.model||'');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function get(q){const r=await fetch(API+'?'+q);return r.json();}
-async function post(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json();}
+const DEV=(()=>{try{let d=localStorage.getItem('eshel_up_dev');if(!d){d='T'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('eshel_up_dev',d);}return d;}catch(e){return 'T'+Math.random().toString(36).slice(2,8).toUpperCase();}})();   // [0.22] 이 기기(태블릿) 표시 — [직전 입력 취소]는 이 기기에서 넣은 것만 되돌림
+async function post(o){o.dev=DEV;const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json();}
 function netOk(ok){const n=$('net');n.textContent=ok?'연결됨':'연결 끊김 - 다시 시도 중';n.className='net'+(ok?'':' bad');}
 function toast(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||4500);}
 
@@ -802,6 +803,7 @@ function setRaw(c,v){if(c.k==='c')cD[c.i]=v;else if(c.k==='e')eD[c.i]=v;else if(
 async function act(kind,v,ex){   // ex = [전부 완료]를 누를 때 화면이 본 수량 (그사이 다른 사람이 입력했으면 서버가 막음)
  if(!cur||busy)return;const x=ctxOf(cur),q=x.q;
  if(kind==='add'&&!(v>0)){msg('개수를 입력해 주세요');return;}
+ if(kind==='add'&&ex===undefined&&x.cap==null&&x.d+v>q&&cur.okBig!==v){cur.okBig=v;msg(`전체 ${q.toLocaleString()}${x.unit}보다 많아집니다 (${x.d.toLocaleString()} + ${v.toLocaleString()} = ${(x.d+v).toLocaleString()}). 숫자를 잘못 친 건 아닌지 확인하고, 여분이 맞으면 [추가]를 한 번 더 누르세요.`);return;}   // [0.22] 큰 숫자 실수 확인
  if(kind==='set'&&!(v>=0&&(cur.k==='w'||cur.k==='c'||cur.k==='e'||cur.k==='b'||v<=q))){msg(cur.k==='w'||cur.k==='c'||cur.k==='e'||cur.k==='b'?'0 이상으로 입력해 주세요':`0~${q} 사이로 입력해 주세요`);return;}
  busy=true;renderModal();
  const body=Object.assign({action:kind,po:PO},x.body);if(kind==='add')body.n=v;if(kind==='add'&&ex!==undefined)body.expect=ex;if(kind==='set')body.value=v;if(both&&x.both&&kind==='add')body.both=true;
