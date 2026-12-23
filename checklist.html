@@ -10,6 +10,10 @@
 <style>
 :root{--s:.5;--f:1;--navy:#1f3a5f;--line:#c9d1db;--yellow:#ffe94d;--orange:#ffd8a8;--green:#b9f0c4;--blue:#cfe3ff;--ink:#14213d;--mute:#7a8699}
 *{box-sizing:border-box}
+.db{display:inline-block;padding:0 .35em;margin:0 .1em;border-radius:6px;font-size:.88em;font-weight:900;color:#fff;background:#6b7686;white-space:nowrap;vertical-align:baseline}
+.bxm{white-space:nowrap}
+.bxs{display:block;width:max-content;margin:3px auto 0;padding:1px 5px;border-radius:6px;font-size:max(.45em,11px);line-height:1.35;font-weight:900;color:#fff;background:#6b7686;white-space:nowrap}
+.db.dbR,.bxs.dbR{background:#1f5fbf!important;color:#fff!important}.db.dbL,.bxs.dbL{background:#d9480f!important;color:#fff!important}
 body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#eef1f5}
 body.home{display:block;overflow:auto}
 header{flex:none;z-index:30;background:var(--navy);color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
@@ -59,7 +63,7 @@ body.selmode .wrap{padding-bottom:170px}
 .wr.done .wq{background:var(--yellow)}.wr.done .wbig{color:#2e6b00}
 .wr.done{opacity:.85}
 .sel{outline:4px solid #1c7ed6;outline-offset:-4px}
-.pr .pb{flex:none;width:calc(76px*var(--f));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(24px*var(--f));border-radius:10px 0 0 10px;background:#eceff4;color:#6b7686}
+.pr .pb{flex:none;width:calc(76px*var(--f));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:calc(24px*var(--f));border-radius:10px 0 0 10px;background:#eceff4;color:#6b7686}
 .pr.ready .pb{background:var(--blue);color:var(--navy)}
 .pr.part .pb{background:var(--orange);color:#a24400}
 .pr.done .pb{background:var(--green);color:#1d6b2f}
@@ -194,7 +198,7 @@ tr.blkrow td{background:#17345c;color:#fff;font-weight:800;text-align:left;paddi
 <script>
 let API='https://script.google.com/macros/s/AKfycbwehhEsRDOCmftOCrgg1Wn5rnJLZPfqE9jg8U3gpnAowb8rMPoWwPs5eNj4QnV58CsI3A/exec';
 if(API.indexOf('__API')===0){API='';try{const q=new URLSearchParams(location.search).get('api');if(q)localStorage.setItem('apiMain',q);API=localStorage.getItem('apiMain')||'';}catch(e){}}
-const APP_VER='3.1',APP_DATE='2026.12.03';
+const APP_VER='3.2',APP_DATE='2026.12.23';
 const $=id=>document.getElementById(id);
 const tpOf=b=>{const l=b.lines&&b.lines[0];return l&&l.tp&&l.tp.length?l.tp:null;};
 const tpTxt=b=>{const t=tpOf(b);return t?t.map(x=>x[0]+' '+x[1]).join(' · '):'';};
@@ -202,6 +206,11 @@ const tpBlk=b=>{const t=tpOf(b);return t?`<div class="tps">${t.map(x=>`${esc(x[0
 const bs0=b=>String(b==null?'':b).split('~')[0];   // 동별 두 번째 줄('#A3~2')도 포장 박스 '#A3' 로 연결
 const lab=(b,p)=>{b=String(b==null?'':b);p=String(p==null?'':p);b=p&&b.indexOf(p+' ')===0?b.slice(p.length+1):b;return b.replace(/~\d+$/,'');};   // '59A A-1' → 'A-1'
 const labP=lab;
+// 도면/반대(우/좌) 표시: 이름의 [도면/우] → 색 배지, 박스 'B-22(도/우)' → 'B-22' + 아래 작은 배지 (칸이 세 줄로 꺾이지 않게)
+const dbCls=t=>/^도/.test(t)?'dbR':/^반/.test(t)?'dbL':'';
+const dbTag=s=>esc(s).replace(/\[((?:도면|반대)(?:\/[좌우])?)\]/g,(m,t)=>`<span class="db ${dbCls(t)}">${t}</span>`);
+const boxH=s=>{s=String(s==null?'':s);const m=s.match(/^(.*?)\(((?:도|반|도면|반대)\/[좌우])\)$/);if(!m)return esc(s);
+ const t=m[2].replace(/^도\//,'도면/').replace(/^반\//,'반대/');return `<span class="bxm">${esc(m[1])}</span><small class="bxs ${dbCls(t)}">${esc(t)}</small>`;};
 const poTxt=p=>{p=String(p);const i=p.indexOf('#');return i<0?p:p.slice(0,i)+' · '+p.slice(i+1);};   // 같은 PO 차수별 등록 '26-…-01#5차분' → 'PO 26-…-01 · 5차분'
 const tn=T=>String(T.name).split('@')[0],tg=T=>String(T.name).split('@')[1]||'';   // 동별 표 이름 '84A@아일랜드' → 표시 '84A', 묶음 '아일랜드'
 const grps=()=>[...new Set(SITE.dong.map(tg))];
@@ -380,7 +389,7 @@ function renderWork(){
     ${w.note?`<div class="pcs">${esc(w.note)}</div>`:''}</div>
    <div class="wq"><div class="wbig">${big}</div><div class="wsub">${sub}</div>${d>q?`<div class="ex">여분 +${d-q}</div>`:''}</div></div>`;}
   return `<div class="wr ${done?'done':part?'part':''} ${sel.has('w:'+w.id)?'sel':''}" onclick="clickWork(${i})">
-   ${w.no?`<div class="wn"><small>No.</small>${esc(String(w.no).replace(/^No\.\s*/i,''))}</div>`:''}<div class="wm"><div class="wedge">${esc(w.edge||w.model)}</div><div class="wname">${esc(w.name)}</div>${w.vcut?`<span class="wproc">V컷 ${esc(w.vcut)}</span>`:''}</div>
+   ${w.no?`<div class="wn"><small>No.</small>${esc(String(w.no).replace(/^No\.\s*/i,''))}</div>`:''}<div class="wm"><div class="wedge">${esc(w.edge||w.model)}</div><div class="wname">${dbTag(w.name)}</div>${w.vcut?`<span class="wproc">V컷 ${esc(w.vcut)}</span>`:''}</div>
    <div class="wq"><div class="wbig">${big}</div><div class="wsub">${sub}</div>${d>q?`<div class="ex">여분 +${d-q}</div>`:''}</div></div>`;}).join(''):'<div class="empty">해당하는 줄이 없습니다</div>')+'</div>';
  $('wrap').scrollTop=keep;
 }
@@ -398,8 +407,8 @@ function renderPack(){
   const rows=ids.filter(i=>!pReady||pstat(i)==='ready'||pstat(i)==='part');
   h+=`<h3 class="grp ${all?'ok':''}">${py?esc(py):'포장 박스 (번호순)'} — 포장 완료 ${dn}/${ids.length}박스${all?' ✔ 동별 시작 가능':''}</h3>`;
   rows.forEach(i=>{any=true;const b=SITE.pack[i],s=pstat(i),E=Eof(i),Lx=Lof(i);
-   h+=`<div class="pr ${s} ${sel.has('p:'+b.box)?'sel':''}" onclick="clickPack(${i})"><div class="pb">${esc(labP(b.box,b.pyeong))}</div>
-    <div class="pm">${b.lines.map(l=>{const ok=lineOK(l)||OVR.has(b.box),sh=lineShort(l);return `<div class="ln ${ok?'ok':'no'}"><b class="le">${esc(l.edge||l.model)}</b> ${esc(l.name)}${l.vcut?` <span>V컷 ${esc(l.vcut)}</span>`:''}${noTag(l)}${wprog(l)}${sh>0&&ok?` <i class="sh">⚠ 작업 부족 −${sh}</i>`:''}${lineExtra(l)>0?` <i class="exl">＋ 작업 여분 ${lineExtra(l)}</i>`:''}</div>`;}).join('')}<div class="pmeta">박스 ${b.n}개${tpTxt(b)?`<span class="tpm"> · 타입 ${tpTxt(b)}</span>`:''}</div></div>
+   h+=`<div class="pr ${s} ${sel.has('p:'+b.box)?'sel':''}" onclick="clickPack(${i})"><div class="pb">${boxH(labP(b.box,b.pyeong))}</div>
+    <div class="pm">${b.lines.map(l=>{const ok=lineOK(l)||OVR.has(b.box),sh=lineShort(l);return `<div class="ln ${ok?'ok':'no'}"><b class="le">${esc(l.edge||l.model)}</b> ${dbTag(l.name)}${l.vcut?` <span>V컷 ${esc(l.vcut)}</span>`:''}${noTag(l)}${wprog(l)}${sh>0&&ok?` <i class="sh">⚠ 작업 부족 −${sh}</i>`:''}${lineExtra(l)>0?` <i class="exl">＋ 작업 여분 ${lineExtra(l)}</i>`:''}</div>`;}).join('')}<div class="pmeta">박스 ${b.n}개${tpTxt(b)?`<span class="tpm"> · 타입 ${tpTxt(b)}</span>`:''}</div></div>
     ${tpBlk(b)}${isIsl(b)?'<div class="isl">아일</div>':''}<div class="ps"><span class="st ${s}">${LBL[s]}</span><div class="pcnt">${E}/${b.n}</div>${s!=='done'&&packable(i)&&shortOf(i)>0?`<div class="psm" style="color:#b3261e;font-weight:900">부족 −${shortOf(i)}</div>`:''}${(()=>{const c=capOf(i),rem=b.n-E;if(c===null||rem<=0)return '';return c<=0?`<div class="psm" style="color:#b3261e;font-weight:900">⚠ 가공 필요<br>포장 가능 0박스</div>`:`<div class="psm" style="color:#1d6b2f;font-weight:900;font-size:calc(15px*var(--f))">포장 가능<br>${Math.min(c,rem)}박스</div>`;})()}${Lx>0?`<div class="psm">동별 올림 ${Lx}</div>`:''}</div></div>`;});
  });
  h+=any?'':'<div class="empty">해당하는 박스가 없습니다</div>';
@@ -418,7 +427,7 @@ function buildDongMix(){   // 유리도어·픽스판넬: 원본 동별리스트
  let lastBlk=null,bn=0;
  SITE.dong.forEach((T,ti)=>T.rows.forEach((r,ri)=>{const pb=bs0(r.box) in pIdx?SITE.pack[pIdx[bs0(r.box)]]:null,blk=pb&&pb.lines[0]&&pb.lines[0].blk;
   if(blk&&blk!==lastBlk){bn++;lastBlk=blk;h+=`<tr class="blkrow"><td colspan="${ds.length+2}">▼ 블록 ${bn} · 박스 세로 ${esc(blk)} (같은 파렛트 묶음)</td></tr>`;}
-  h+=`<tr class="boxstart"><td class="c0">${esc(tn(T))}</td><td class="c1" id="bx${ti}_${ri}">${esc(lab(r.box,tn(T)))}</td>`;
+  h+=`<tr class="boxstart"><td class="c0">${esc(tn(T))}</td><td class="c1" id="bx${ti}_${ri}">${boxH(lab(r.box,tn(T)))}</td>`;
   ds.forEach(d=>{const ci=T.cols.findIndex(c=>c.dong===d);h+=ci<0?'<td class="cell zero"><div class="main">-</div></td>':`<td class="cell" id="c${ti}_${ri}_${ci}" onclick="clickDong(${ti},${ri},${ci})"></td>`;});
   h+='</tr>';}));
  $('wrap').innerHTML=h+'</tbody></table></div></div>';paintDongAll();
@@ -437,7 +446,7 @@ function buildDong(){
   let lastBlk=null,bn=0;
   T.rows.forEach((r,ri)=>{const pb=bs0(r.box) in pIdx?SITE.pack[pIdx[bs0(r.box)]]:null,blk=pb&&pb.lines[0]&&pb.lines[0].blk;
    if(blk&&blk!==lastBlk){bn++;lastBlk=blk;h+=`<tr class="blkrow"><td colspan="${cols.length+1}">▼ 블록 ${bn} · 박스 세로 ${esc(blk)} (같은 파렛트 묶음)</td></tr>`;}
-   h+=`<tr class="boxstart"><td class="c1" id="bx${ti}_${ri}">${esc(lab(r.box,tn(T)))}</td>`;
+   h+=`<tr class="boxstart"><td class="c1" id="bx${ti}_${ri}">${boxH(lab(r.box,tn(T)))}</td>`;
    r.q.forEach((q,ci)=>{h+=`<td class="cell" id="c${ti}_${ri}_${ci}" onclick="clickDong(${ti},${ri},${ci})"></td>`;});h+='</tr>';});
   html+=h+'</tbody></table></div>';
  });
@@ -476,19 +485,19 @@ function clickDong(ti,ri,ci){
 // ---------- 모달 (작업/포장/동별 공통) ----------
 function ctxOf(c){
  if(c.k==='w'&&isNo(c.w=SITE.work[c.i])){const w=c.w;return {title:`작업 · 규격 ${esc(w.model)} · ${esc(w.name)}`,head:esc(w.model+' '+w.name),sub:`재단(가공 전) <b>${esc(w.edge)}</b><br>마감(가공 후) <b>${esc(w.vcut)}</b><br>${esc(w.proc)}${w.note?'<br>'+esc(w.note):''}`,q:w.q,d:wD[c.i],unit:'장',what:'가공한',body:{type:'작업',box:w.id,ci:0},extra:'',blocked:false,tail:'여기서 입력한 수량은 포장 화면의 해당 박스에 "가공 ○/○"로 자동 표시됩니다.'};}
- if(c.k==='w'){const w=SITE.work[c.i];return {title:'작업'+(w.no?' · '+esc(w.no):''),head:esc(w.edge||w.model),sub:`${esc(w.name)}${w.vcut?'<br>V컷 '+esc(w.vcut):''}`,q:w.q,d:wD[c.i],unit:'개',what:'만든',body:{type:'작업',box:w.id,ci:0},
+ if(c.k==='w'){const w=SITE.work[c.i];return {title:'작업'+(w.no?' · '+esc(w.no):''),head:esc(w.edge||w.model),sub:`${dbTag(w.name)}${w.vcut?'<br>V컷 '+esc(w.vcut):''}`,q:w.q,d:wD[c.i],unit:'개',what:'만든',body:{type:'작업',box:w.id,ci:0},
    extra:'',blocked:false,tail:w.codes?'작업이 모두 끝나면 이 부재가 들어가는 포장 박스가 "포장 가능"으로 바뀝니다.':'이 품목은 포장리스트와 연결되지 않습니다 (작업 체크만).'};}
- if(c.k==='p'){const b=SITE.pack[c.i],can=packable(c.i);return {title:`포장 · ${b.pyeong?esc(b.pyeong)+' ':''}박스 ${esc(labP(b.box,b.pyeong))}${isIsl(b)?' · 아일랜드':''}`,head:esc(labP(b.box,b.pyeong)),sub:b.lines.map(l=>'<b>'+esc(l.edge||l.model)+'</b> '+esc(l.name)+(l.vcut?' · V컷 '+esc(l.vcut):'')+noTag(l)+wprog(l)).join('<br>')+(tpTxt(b)?'<br>타입 '+esc(tpTxt(b)):''),q:b.n,d:Eof(c.i),unit:'박스',what:'포장한',body:{type:'포장',box:b.box,ci:0},
+ if(c.k==='p'){const b=SITE.pack[c.i],can=packable(c.i);return {title:`포장 · ${b.pyeong?esc(b.pyeong)+' ':''}박스 ${esc(labP(b.box,b.pyeong))}${isIsl(b)?' · 아일랜드':''}`,head:boxH(labP(b.box,b.pyeong)),sub:b.lines.map(l=>'<b>'+esc(l.edge||l.model)+'</b> '+dbTag(l.name)+(l.vcut?' · V컷 '+esc(l.vcut):'')+noTag(l)+wprog(l)).join('<br>')+(tpTxt(b)?'<br>타입 '+esc(tpTxt(b)):''),q:b.n,d:Eof(c.i),unit:'박스',what:'포장한',body:{type:'포장',box:b.box,ci:0},
    extra:packExtra(c.i,can),blocked:!can,noAll:(()=>{const k=capOf(c.i);return k!==null&&k<b.n-Eof(c.i);})(),tail:''};}
  const T=SITE.dong[c.ti],r=T.rows[c.ri],cl=T.cols[c.ci];const bs=boxStat(r.box);
- return {title:`${esc(tn(T))}${tg(T)?' ('+esc(tg(T))+')':''} · ${esc(cl.dong)}${cl.cha?' · '+esc(cl.cha):''}`,head:esc(lab(r.box,tn(T))),sub:'',q:r.q[c.ci],d:dD[c.ti][c.ri][c.ci],unit:'개',what:'올린',body:{type:T.name,box:r.box,ci:c.ci},
+ return {title:`${esc(tn(T))}${tg(T)?' ('+esc(tg(T))+')':''} · ${esc(cl.dong)}${cl.cha?' · '+esc(cl.cha):''}`,head:boxH(lab(r.box,tn(T))),sub:'',q:r.q[c.ci],d:dD[c.ti][c.ri][c.ci],unit:'개',what:'올린',body:{type:T.name,box:r.box,ci:c.ci},
   both:true,
   extra:(both?'<div class="bnote">⚡ 포장+동별 모드: 올린 만큼 포장 수량에도 같이 들어갑니다.</div>':'')+(()=>{const f=dongFree(c.ti,c.ri);return f===null?'':`<div class="notice">이 박스에서 지금 ${both?'포장+동별로':'동별에'} 올릴 수 있는 수량: <b>${f}</b>${both?'':' (포장한 만큼만 가능)'}</div>`;})()+(bs&&bs!=='done'&&bs!=='part'&&bs!=='ready'?'<div class="notice">⏳ 이 박스는 아직 작업(가공)이 끝나지 않았습니다.</div>':''),blocked:false,tail:''};
 }
 function packExtra(bi,can){
  const b=SITE.pack[bi];let h='';
  let capLim=false;{const c=capOf(bi),rem=b.n-Eof(bi);if(c!==null&&rem>0&&c<rem){capLim=true;h+=`<div class="bnote" style="background:#ffe9e6;border-color:#b3261e;color:#8c1d18">⚠ 작업(가공)한 수량이 모자라 지금은 <b>${c}박스</b>까지만 포장할 수 있습니다. 나머지는 모자란 작업이 들어와야 포장됩니다.</div>`;}}
- const short=b.lines.filter(l=>lineShort(l)>0).map(l=>`<div>· <b>${esc(l.edge||l.model)}</b> ${esc(l.name)} — 작업 ${wD[wIdx[l.work]]}/${SITE.work[wIdx[l.work]].q} (부족 −${lineShort(l)})</div>`).join('');
+ const short=b.lines.filter(l=>lineShort(l)>0).map(l=>`<div>· <b>${esc(l.edge||l.model)}</b> ${dbTag(l.name)} — 작업 ${wD[wIdx[l.work]]}/${SITE.work[wIdx[l.work]].q} (부족 −${lineShort(l)})</div>`).join('');
  if(OVR.has(b.box))h+='<div class="bnote">🔓 관리자 예외 승인됨 — 작업이 덜 끝났어도 포장할 수 있습니다.</div>';
  else if(!can)h+=`<div class="notice">⏳ 작업이 더 필요합니다. (모자란 수량이 총수량의 ${(SITE&&SITE.short)||12}% 이내여야 포장 가능)</div>`;
  else if(short&&!capLim)h+='<div class="bnote" style="background:#ffe9e6;border-color:#b3261e;color:#8c1d18">⚠ 일부 작업이 덜 됐지만 포장은 가능합니다.</div>';
